@@ -1,4 +1,4 @@
-//! The tray icon (background mode). Right click: a small menu (Show Music Player, Exit). Clicks do nothing else:
+//! The tray icon (background mode). Right click: a small menu (Show Kyoku, Exit). Clicks do nothing else:
 //! closing the player window opens the mini-player, and the mini-player has a button to bring the player back.
 
 use crate::{mini, state::lock, state::AppState};
@@ -25,10 +25,10 @@ pub fn update(app: &AppHandle) {
 }
 
 fn create(app: &AppHandle) -> tauri::Result<()> {
-    let menu = Menu::with_items(app, &[&MenuItem::with_id(app, SHOW_ID, "Show Music Player", true, None::<&str>)?, &MenuItem::with_id(app, EXIT_ID, "Exit", true, None::<&str>)?])?;
+    let menu = Menu::with_items(app, &[&MenuItem::with_id(app, SHOW_ID, "Show Kyoku", true, None::<&str>)?, &MenuItem::with_id(app, EXIT_ID, "Exit", true, None::<&str>)?])?;
     TrayIconBuilder::with_id(ID)
         .icon(Image::from_bytes(include_bytes!("../icons/icon.png"))?)
-        .tooltip("Music Player")
+        .tooltip("Kyoku")
         .menu(&menu)
         .show_menu_on_left_click(false) // left click does nothing; right click opens the menu
         .build(app)?;

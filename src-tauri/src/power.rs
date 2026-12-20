@@ -13,8 +13,8 @@ pub fn set_playing(app: AppHandle, playing: bool) {
             .display(true)
             .idle(true)
             .reason("Playing music")
-            .app_name("Music Player")
-            .app_reverse_domain("local.minimal.musicplayer")
+            .app_name("Kyoku")
+            .app_reverse_domain("local.kyoku.player")
             .create()
             .ok();
     } else if !playing {

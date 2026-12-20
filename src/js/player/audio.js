@@ -33,7 +33,7 @@ function reportPlaying() {
 }
 
 // ---------- Volume (remembered between runs) ----------
-const VOL_KEY = 'musicPlayer.volume';
+const VOL_KEY = 'kyoku.volume';
 let volume = 1, muted = false; // volume: slider position 0..1
 
 function applyVolume() {

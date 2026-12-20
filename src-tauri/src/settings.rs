@@ -5,13 +5,16 @@ use std::{fs, path::Path};
 
 /// Accent colors for View > Choose a theme (add a color here to add a theme).
 pub const THEMES: [(&str, &str); 6] = [
-    ("blue", "#3fb0ff"), // default
+    ("blue", "#3fb0ff"),
     ("purple", "#8b9cff"),
     ("red", "#ff6b6b"),
     ("yellow", "#f2cc4b"),
     ("orange", "#ff9f45"),
     ("green", "#4cd98a"),
 ];
+
+/// The theme used until another one is chosen (also when settings.json names an unknown theme).
+pub const DEFAULT_THEME: &str = "green";
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
@@ -26,7 +29,7 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { source_dir: String::new(), close_to_tray: false, theme: THEMES[0].0.into() }
+        Self { source_dir: String::new(), close_to_tray: false, theme: DEFAULT_THEME.into() }
     }
 }
 
@@ -52,10 +55,26 @@ impl Settings {
 
     /// The selected theme, or the default one when settings.json names an unknown theme.
     pub fn theme_name(&self) -> &'static str {
-        THEMES.iter().find(|(name, _)| *name == self.theme).unwrap_or(&THEMES[0]).0
+        THEMES.iter().find(|(name, _)| *name == self.theme).map_or(DEFAULT_THEME, |t| t.0)
     }
 
     pub fn accent(&self) -> &'static str {
         THEMES.iter().find(|(name, _)| *name == self.theme_name()).map_or(THEMES[0].1, |t| t.1)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn green_is_the_default_and_unknown_themes_fall_back_to_it() {
+        assert_eq!(Settings::default().theme_name(), "green");
+        assert_eq!(Settings::default().accent(), "#4cd98a");
+        let unknown = Settings { theme: "pink".into(), ..Settings::default() };
+        assert_eq!((unknown.theme_name(), unknown.accent()), ("green", "#4cd98a"));
+        let red = Settings { theme: "red".into(), ..Settings::default() };
+        assert_eq!(red.accent(), "#ff6b6b");
+        assert!(THEMES.iter().any(|(name, _)| *name == DEFAULT_THEME));
     }
 }

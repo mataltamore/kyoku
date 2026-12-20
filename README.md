@@ -1,4 +1,4 @@
-# Music Player
+# Kyoku
 
 A minimal, dark desktop music player built with [Tauri 2](https://tauri.app) (Rust backend, plain HTML/CSS/JS pages).
 Point it at a folder: it scans that folder and all of its subfolders for `.opus` and `.mp3` files, shows them as a sortable,
@@ -43,14 +43,13 @@ choose **File > Change source** and pick your music folder; the choice is rememb
 | Command | Result |
 | --- | --- |
 | `npm run dev` | Runs the app from source. |
-| `npm run build:exe` | `src-tauri/target/release/music-player.exe`, a single file you can copy anywhere (needs WebView2, part of Windows 11). |
+| `npm run build:exe` | `src-tauri/target/release/kyoku.exe`, a single file you can copy anywhere (needs WebView2, part of Windows 11). |
 | `npm run build` | The above plus an installer in `src-tauri/target/release/bundle/nsis/`. |
 | `npm test` | Rust unit tests (see Tests). |
 
 Pages are plain files in `src/`: there is no front-end build step. If a changed page does not show up, restart `npm run dev`.
 
-**Moving from the Electron version**: settings and playlists now live in a different folder (see below). Copy `playlists.json` (and
-`settings.json`) from the old version's folder (its **File > Show playlists file**) into the new one. `ffmpegPath` in `settings.json` is no longer used.
+**Moving from an earlier version**: the settings and playlists folder is now `Kyoku Config`. Rename the old folder (`%APPDATA%\local.minimal.musicplayer`) to `Kyoku Config`, or copy `playlists.json` and `settings.json` into the new one. The Electron version's folder works the same way (its **File > Show playlists file** opens it). `ffmpegPath` in `settings.json` is no longer used. A saved `theme` in `settings.json` is kept; green is only the default for a new install.
 
 ## Using the app
 
@@ -62,7 +61,7 @@ Pages are plain files in `src/`: there is no front-end build step. If a changed 
 | **File** menu | Edit metadata, change source, reload player (re-reads settings, playlists and the library), show the settings / playlists files, exit. |
 | **View** menu | Queue and Playlists windows, advanced search, background mode, minimize / close window (background mode only), theme, developer tools. |
 | Mini-player | Background mode only: it opens when you close the player window (the player window is hidden while it is open). The open button brings the player window back (the mini-player closes); the close button closes the mini-player and leaves only the tray icon. |
-| Tray | Right click: **Show Music Player**, **Exit**. Clicking the icon does nothing else. |
+| Tray | Right click: **Show Kyoku**, **Exit**. Clicking the icon does nothing else. |
 
 Every control has a tooltip showing its shortcut.
 
@@ -94,7 +93,7 @@ Letter and arrow shortcuts are ignored while you type in the search box.
 
 ## Settings and data files
 
-Everything lives in the app data folder, on Windows `%APPDATA%\local.minimal.musicplayer`. **File > Show settings file** (or **Show playlists file**) opens it.
+Everything lives in a folder called `Kyoku Config`: on Windows `%APPDATA%\Kyoku Config` holds `settings.json` and `playlists.json`, and `%LOCALAPPDATA%\Kyoku Config` holds the web view's own storage. **File > Show settings file** (or **Show playlists file**) opens the first one.
 The JSON files can be edited while the app is off, or followed by **File > Reload player**.
 
 `settings.json`
@@ -103,7 +102,7 @@ The JSON files can be edited while the app is off, or followed by **File > Reloa
 | --- | --- | --- |
 | `sourceDir` | `""` | The music folder (set with **File > Change source**). |
 | `closeToTray` | `false` | Background mode: closing the window hides it to the tray. Also in **View**. |
-| `theme` | `"blue"` | `blue`, `purple`, `red`, `yellow`, `orange` or `green`. Also in **View > Choose a theme**. |
+| `theme` | `"green"` | `blue`, `purple`, `red`, `yellow`, `orange` or `green`. Also in **View > Choose a theme**. |
 
 `playlists.json`: `{ "playlists": [ { "id": "...", "name": "Road trip", "songs": ["C:\\Music\\a.mp3", "..."] } ] }`.
 A playlist without an `id` gets one when the file is loaded; an unreadable file is copied to `playlists.json.broken` before anything is saved over it.

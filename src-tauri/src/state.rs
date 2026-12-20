@@ -27,8 +27,15 @@ pub struct QueueItem {
     pub duration: f64,
 }
 
+/// Name of the folder that holds the app's files, both the settings/playlists (in the roaming app data folder on
+/// Windows) and the web view's own storage (in the local app data folder).
+pub const DATA_FOLDER: &str = "Kyoku Config";
+
 pub struct AppState {
+    /// settings.json and playlists.json.
     pub data_dir: PathBuf,
+    /// The web view's storage (volume, cache). Every window must use the same one.
+    pub webview_dir: PathBuf,
     pub settings: Mutex<Settings>,
     pub playlists: Mutex<PlaylistStore>,
     /// Parsed tracks for the Playlists window.
@@ -51,11 +58,12 @@ pub struct AppState {
 }
 
 impl AppState {
-    pub fn new(data_dir: PathBuf) -> Self {
+    pub fn new(data_dir: PathBuf, webview_dir: PathBuf) -> Self {
         let settings = Settings::load(&data_dir.join("settings.json"));
         let playlists = PlaylistStore::new(data_dir.join("playlists.json"));
         Self {
             data_dir,
+            webview_dir,
             settings: Mutex::new(settings),
             playlists: Mutex::new(playlists),
             track_cache: Mutex::default(),

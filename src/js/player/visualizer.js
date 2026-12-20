@@ -1,8 +1,9 @@
 // Audio graph: <audio> -> analyser (visualizer) -> gain (volume) -> speakers.
 // Volume is applied after the analyser so the bars do not shrink when you turn it down.
 let ctx, analyser, gain, data, raf, media;
-let color = '#3fb0ff';
+let color = '#4cd98a';
 const readColor = () => { color = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || color; };
+readColor(); // theme.js has already set the accent
 document.addEventListener('themechange', readColor);
 
 export function initAudio(audio) {

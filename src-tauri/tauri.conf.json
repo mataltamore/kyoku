@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Music Player",
+  "productName": "Kyoku",
   "version": "2.0.0",
-  "identifier": "local.minimal.musicplayer",
+  "identifier": "local.kyoku.player",
   "build": {
     "frontendDist": "../src"
   },
@@ -16,7 +16,7 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "shortDescription": "Minimal desktop music player",
+    "shortDescription": "Kyoku - minimal desktop music player",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
   }
 }

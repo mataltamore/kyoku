@@ -22,8 +22,10 @@ pub fn emit_player<S: Serialize + Clone>(app: &AppHandle, event: &str, payload: 
 /// The accent is injected before the page runs, so the first paint already has it (see theme.js).
 /// Windows are created hidden: each one shows itself when it is ready.
 pub fn builder<'a>(app: &'a AppHandle, label: &str, page: &str, title: &str, width: f64, height: f64) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
-    let accent = lock(&app.state::<AppState>().settings).accent();
+    let state = app.state::<AppState>();
+    let accent = lock(&state.settings).accent();
     WebviewWindowBuilder::new(app, label, WebviewUrl::App(page.into()))
+        .data_directory(state.webview_dir.clone())
         .title(title)
         .inner_size(width, height)
         .background_color(BACKGROUND)

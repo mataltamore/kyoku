@@ -8,7 +8,7 @@
   --active: color-mix(in srgb, var(--accent) 15%, var(--bg));
   --text: #e6e6e8;
   --muted: #7d7d86;
-  --accent: #3fb0ff; /* default (blue); the chosen theme overrides it via theme.js */
+  --accent: #4cd98a; /* default (green); the chosen theme overrides it via theme.js */
   --pad: 16px;
   --row-h: 64px;
   --cover: 44px;

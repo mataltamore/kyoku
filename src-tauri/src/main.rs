@@ -1,4 +1,4 @@
-//! Music Player: a minimal, dark desktop music player (Tauri 2).
+//! Kyoku: a minimal, dark desktop music player (Tauri 2).
 //!
 //! The player window owns playback, the queue and the library view. This side owns everything that needs the
 //! system: settings, the library scan, tags, playlists on disk, menus, the tray, the helper windows (Playlists, Queue,
@@ -30,7 +30,7 @@ use std::sync::atomic::Ordering;
 use tauri::{Manager, RunEvent, WindowEvent};
 
 fn create_player_window(app: &tauri::AppHandle) -> tauri::Result<()> {
-    let win = windows::builder(app, windows::PLAYER, "index.html", "Music Player", 1100.0, 700.0)
+    let win = windows::builder(app, windows::PLAYER, "index.html", "Kyoku", 1100.0, 700.0)
         .min_inner_size(360.0, 400.0)
         .menu(menu::build(app)?)
         .visible(true)
@@ -65,8 +65,8 @@ fn main() {
 
     protocol::register(builder)
         .setup(|app| {
-            let data_dir = app.path().app_data_dir()?;
-            app.manage(AppState::new(data_dir));
+            let paths = app.path();
+            app.manage(AppState::new(paths.data_dir()?.join(state::DATA_FOLDER), paths.local_data_dir()?.join(state::DATA_FOLDER)));
             create_player_window(app.handle())?;
             tray::update(app.handle());
             Ok(())

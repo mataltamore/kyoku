@@ -26,7 +26,7 @@ pub fn open(app: &AppHandle) {
     if let Some(player) = windows::player(app) {
         let _ = player.hide(); // the music keeps playing in the background
     }
-    let built = windows::builder(app, LABEL, "mini.html", "Music Player mini", WIDTH, FIRST_HEIGHT)
+    let built = windows::builder(app, LABEL, "mini.html", "Kyoku mini", WIDTH, FIRST_HEIGHT)
         .decorations(false)
         .resizable(false)
         .minimizable(false)
