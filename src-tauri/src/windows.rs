@@ -1,0 +1,119 @@
+//! Helpers shared by every window: creation defaults, events to the player window, modal behavior, focus.
+
+use crate::state::{lock, AppState};
+use serde::Serialize;
+use tauri::{
+    window::Color, AppHandle, Emitter, Manager, PhysicalPosition, Runtime, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window, WindowEvent, Wry,
+};
+
+pub const PLAYER: &str = "player";
+const BACKGROUND: Color = Color(14, 14, 16, 255);
+
+pub fn player(app: &AppHandle) -> Option<WebviewWindow> {
+    app.get_webview_window(PLAYER)
+}
+
+/// Sends an event to the player window only.
+pub fn emit_player<S: Serialize + Clone>(app: &AppHandle, event: &str, payload: S) {
+    let _ = app.emit_to(PLAYER, event, payload);
+}
+
+/// A window builder with what every window shares: page, title, size, dark background, accent color, no browser shortcuts.
+/// The accent is injected before the page runs, so the first paint already has it (see theme.js).
+/// Windows are created hidden: each one shows itself when it is ready.
+pub fn builder<'a>(app: &'a AppHandle, label: &str, page: &str, title: &str, width: f64, height: f64) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
+    let accent = lock(&app.state::<AppState>().settings).accent();
+    WebviewWindowBuilder::new(app, label, WebviewUrl::App(page.into()))
+        .title(title)
+        .inner_size(width, height)
+        .background_color(BACKGROUND)
+        .initialization_script(format!("window.__ACCENT__ = '{accent}';"))
+        .browser_accelerator_keys(false) // F5, Ctrl+F, Ctrl+P... belong to the app
+        .visible(false)
+}
+
+/// Shows a helper window that is already open, or says it is not.
+pub fn reveal_existing(app: &AppHandle, label: &str) -> bool {
+    let Some(win) = app.get_webview_window(label) else { return false };
+    let _ = win.unminimize();
+    let _ = win.show();
+    let _ = win.set_focus();
+    true
+}
+
+/// Closes the window that sent the command (the pages cannot use window.close() in a webview).
+#[tauri::command]
+pub fn close_window(window: Window) {
+    let _ = window.close();
+}
+
+// ---------- Focus ----------
+
+/// When a helper window (Playlists, Queue, editor) closes, Windows may give the focus to whatever application is
+/// behind the player. So the player takes it explicitly: once just before the window goes, once right after.
+pub fn focus_player(app: &AppHandle) {
+    if app.state::<AppState>().quitting.load(std::sync::atomic::Ordering::SeqCst) {
+        return;
+    }
+    if let Some(win) = player(app).filter(|w| w.is_visible().unwrap_or(false)) {
+        let _ = win.unminimize();
+        let _ = win.set_focus();
+    }
+}
+
+pub fn return_focus_on_close(app: &AppHandle, win: &WebviewWindow) {
+    let app = app.clone();
+    win.on_window_event(move |event| match event {
+        WindowEvent::CloseRequested { .. } => focus_player(&app),
+        WindowEvent::Destroyed => {
+            let app = app.clone();
+            tauri::async_runtime::spawn(async move { focus_player(&app) });
+        }
+        _ => {}
+    });
+}
+
+// ---------- Modal windows ----------
+// A modal window disables its parent while it is open. It is created hidden and shown once its page reports its
+// size (a window that is disabled-parent AND hidden makes Windows hand the focus to another application).
+
+fn center_over<R: Runtime>(parent: &WebviewWindow<R>, win: &WebviewWindow<R>) {
+    if let (Ok(at), Ok(parent_size), Ok(size)) = (parent.outer_position(), parent.outer_size(), win.outer_size()) {
+        let x = at.x + (parent_size.width as i32 - size.width as i32) / 2;
+        let y = at.y + (parent_size.height as i32 - size.height as i32) / 2;
+        let _ = win.set_position(PhysicalPosition::new(x, y));
+    }
+}
+
+pub fn show_modal(parent: &WebviewWindow, win: &WebviewWindow) {
+    if win.is_visible().unwrap_or(false) {
+        return;
+    }
+    center_over(parent, win);
+    let _ = win.show();
+    let _ = win.set_focus();
+    let _ = parent.set_enabled(false);
+}
+
+/// Must run before the modal window closes, or Windows moves the focus to another application.
+pub fn end_modal(parent: &WebviewWindow) {
+    let _ = parent.set_enabled(true);
+}
+
+// ---------- Player window <-> mini-player ----------
+// The player window and the mini-player are mutually exclusive: showing one closes/hides the other.
+
+/// Shows the player window (closing the mini-player) and gives it the focus.
+pub fn show_player(app: &AppHandle) {
+    let Some(win) = player(app) else { return };
+    crate::mini::close(app);
+    let _ = win.unminimize();
+    let _ = win.show();
+    let _ = win.set_focus();
+}
+
+/// Exit for real (with background mode on, closing the window only hides it).
+pub fn quit(app: &AppHandle) {
+    app.state::<AppState>().quitting.store(true, std::sync::atomic::Ordering::SeqCst);
+    app.exit(0);
+}

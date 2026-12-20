@@ -1,0 +1,26 @@
+/* Queue window (uses the theme variables from style.css) */
+#queue { flex-direction: column; }
+#qhead { display: flex; align-items: baseline; justify-content: space-between; padding: var(--pad);
+  border-bottom: 1px solid var(--line); }
+#qtitle { font-size: 16px; font-weight: 600; }
+#qcount { color: var(--muted); font-size: 12px; }
+
+#qlist { flex: 1; overflow-y: auto; }
+.q-row { display: grid; grid-template-columns: 28px 1fr auto 28px; gap: 12px; align-items: center;
+  padding: 10px var(--pad); border-bottom: 1px solid var(--line); user-select: none; transition: background .12s; }
+.q-row:hover { background: var(--hover); }
+.q-row:first-child .q-num { color: var(--accent); }
+.q-num, .q-time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.q-main { min-width: 0; }
+.q-title, .q-artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-artist { color: var(--muted); font-size: 12px; }
+.q-remove { width: 28px; height: 28px; border: 0; color: var(--muted); }
+.q-remove:hover { color: var(--text); }
+.q-remove svg { width: 14px; height: 14px; }
+.q-empty { padding: 32px var(--pad); color: var(--muted); }
+
+#qfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: var(--pad); border-top: 1px solid var(--line); background: var(--panel); }
+#qhint { color: var(--muted); font-size: 12px; }
+.btn { width: auto; min-width: 96px; padding: 0 16px; }
+.btn:disabled { opacity: .5; cursor: default; }

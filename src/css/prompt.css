@@ -1,0 +1,21 @@
+/* Name prompt / confirmation window (uses the theme variables from style.css) */
+/* height:auto = the natural content height, which the page reports so the window fits it exactly */
+#prompt { flex-direction: column; gap: 6px; height: auto; padding: 14px var(--pad); }
+#plabel { color: var(--muted); font-size: 12px; }
+#pdetail { color: var(--muted); font-size: 12px; }
+#pdetail:empty { display: none; }
+#pinput { width: 100%; padding: 9px 10px; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+  border-radius: 0; font: inherit; outline: none; }
+#pinput:focus { border-color: var(--accent); }
+#pinput[hidden], #perror[hidden] { display: none; }
+#perror { min-height: 14px; color: #ff8a8a; font-size: 12px; }
+#pfoot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+/* confirmation: a message instead of a text field */
+#prompt.confirm #plabel { color: var(--text); font-size: 14px; }
+#prompt.confirm #pfoot { margin-top: 10px; }
+
+.btn { width: auto; min-width: 96px; height: 32px; padding: 0 16px; }
+.btn.primary { background: var(--accent); border-color: transparent; color: var(--bg); font-weight: 600; }
+.btn.primary:hover { background: var(--accent); filter: brightness(1.12); }
+.btn:disabled { opacity: .5; cursor: default; }

@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Edit metadata</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/editor.css" />
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <main id="editor">
+    <header id="ehead">
+      <div id="ename"></div>
+      <div id="epath"></div>
+    </header>
+
+    <div id="ebody">
+      <div id="ecover-row">
+        <div id="ecover"></div>
+        <button id="pick" class="btn" title="Choose a new cover image, jpg or png (Ctrl+O)">Change cover</button>
+      </div>
+      <table id="etable">
+        <thead><tr><th>Key</th><th>Value</th></tr></thead>
+        <tbody id="efields"></tbody>
+      </table>
+    </div>
+
+    <footer id="efoot">
+      <span id="eerror"></span>
+      <button id="cancel" class="btn" title="Close without saving (Esc)">Cancel</button>
+      <button id="confirm" class="btn primary" title="Save changes (Ctrl+Enter)">Confirm</button>
+    </footer>
+  </main>
+  <script type="module" src="js/editor.js"></script>
+</body>
+</html>

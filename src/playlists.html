@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Playlists</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/playlists.css" />
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <main id="pl">
+    <aside id="pl-side">
+      <div id="pl-side-head">
+        <span>Playlists</span>
+        <button id="pl-new" title="New playlist (Ctrl+N)" aria-label="New playlist"></button>
+      </div>
+      <div id="pl-list"></div>
+    </aside>
+
+    <section id="pl-main">
+      <header id="pl-head">
+        <div id="pl-title"></div>
+        <div id="pl-sub"></div>
+      </header>
+      <div id="pl-actions">
+        <button id="pl-play" class="btn primary" title="Put the whole playlist in the queue and play it (Enter)">Play</button>
+        <button id="pl-shuffle" class="btn" title="Play the playlist in random order (S)">Shuffle</button>
+        <button id="pl-queue" class="btn" title="Add the whole playlist at the end of the queue (Q)">Add to queue</button>
+        <span class="spacer"></span>
+        <button id="pl-rename" class="btn" title="Rename this playlist (F2)">Rename</button>
+        <button id="pl-delete" class="btn" title="Delete this playlist, the songs are kept (Delete)">Delete</button>
+      </div>
+      <div id="pl-songs"></div>
+    </section>
+  </main>
+  <script type="module" src="js/playlists.js"></script>
+</body>
+</html>

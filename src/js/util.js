@@ -1,0 +1,52 @@
+import { icons } from './icons.js';
+
+// m:ss
+export function fmt(sec) {
+  if (!isFinite(sec) || sec < 0) return '0:00';
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+// Creates an element, optionally with a class and a text
+export function el(tag, className, text) {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// The generic cover: a plain disc
+function noteIcon() {
+  const t = document.createElement('template');
+  t.innerHTML = icons.note;
+  return t.content.firstChild;
+}
+
+// Fills a cover box: the generic icon first, replaced by the image once it has loaded (a song without a cover
+// keeps the icon). A newer call for the same box cancels an older one that is still loading.
+export function showCover(box, url) {
+  box.replaceChildren(noteIcon());
+  box.dataset.cover = url || '';
+  if (!url) return;
+  const img = new Image();
+  img.onload = () => { if (box.dataset.cover === url) box.replaceChildren(img); };
+  img.src = url;
+}
+
+// Album, genre, track, time and year of a track as small text blocks, only what is known.
+// Shown at the right of the player header and in the mini-player.
+export function sideItems(t, duration) {
+  return [t.album, t.genre, t.track ? `Track ${t.track}` : '', duration > 0 ? fmt(duration) : '', t.year ? String(t.year) : '']
+    .filter(Boolean)
+    .map(text => {
+      const item = el('div', 'm-item', text);
+      item.title = text;
+      return item;
+    });
+}
+
+// Keeps keyboard focus off buttons so Space / Enter / Delete stay global shortcuts
+export function keepFocusOffButtons() {
+  for (const b of document.querySelectorAll('button')) b.tabIndex = -1;
+  document.addEventListener('click', e => e.target.closest('button')?.blur());
+}

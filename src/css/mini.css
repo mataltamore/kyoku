@@ -1,0 +1,52 @@
+/* Mini-player window (uses the theme variables from style.css) */
+/* height:auto = natural content height, reported to the main process so the window fits exactly */
+#mini { flex-direction: column; gap: 10px; height: auto; padding: 12px; background: var(--panel);
+  border: 1px solid var(--line); user-select: none; } /* dragged by any empty area: see mini.js */
+
+#mini-top { display: flex; gap: 12px; }
+#mini-cover { width: 104px; height: 104px; flex: none; display: grid; place-items: center; overflow: hidden;
+  background: var(--bg); border: 1px solid var(--line); color: var(--muted); }
+#mini-cover svg { width: 40px; height: 40px; }
+#mini-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+#mini-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#mini-head { display: flex; align-items: flex-start; gap: 8px; }
+#mini-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+#mini-close { width: 24px; height: 24px; flex: none; border: 0; color: var(--muted); }
+#mini-close:hover { color: var(--text); }
+#mini-close svg { width: 14px; height: 14px; }
+#mini-artist { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 18px; }
+
+/* album, genre, track, time, year: two lines at most, fixed height so the window never jumps */
+#mini-side { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 10px; height: 32px; margin-top: 4px;
+  overflow: hidden; color: var(--muted); font-size: 12px; }
+.m-item { max-width: 100%; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* animated equalizer: bars move while playing, rest flat otherwise */
+#mini-state { display: flex; align-items: center; gap: 8px; margin-top: auto; color: var(--muted);
+  font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+#mini-eq { width: 30px; height: 16px; flex: none; fill: var(--accent); }
+#mini-eq rect { y: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.15); }
+#mini-eq.playing rect { animation: eq 1s ease-in-out infinite; }
+#mini-eq.playing rect:nth-child(2) { animation-duration: .75s; animation-delay: -.2s; }
+#mini-eq.playing rect:nth-child(3) { animation-duration: 1.2s; animation-delay: -.5s; }
+#mini-eq.playing rect:nth-child(4) { animation-duration: .85s; animation-delay: -.35s; }
+#mini-eq.playing rect:nth-child(5) { animation-duration: 1.05s; animation-delay: -.7s; }
+@keyframes eq { 0%, 100% { transform: scaleY(.2); } 50% { transform: scaleY(1); } }
+
+#mini-seek { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px;
+  font-variant-numeric: tabular-nums; }
+#mini-seekbar { flex: 1; min-width: 0; }
+
+#mini-controls { display: flex; justify-content: center; gap: 8px; }
+.mode { border-color: transparent; background: var(--active); color: var(--muted); }
+.mode:hover { background: var(--active); color: var(--text); }
+.mode.on { background: var(--accent); color: var(--bg); }
+.mode.on:hover { background: var(--accent); color: var(--bg); filter: brightness(1.12); }
+
+#mini-volume { display: flex; align-items: center; gap: 8px; }
+#mini-vol { flex: 1; min-width: 0; }
+#mini-vol.muted::-webkit-slider-thumb { background: var(--muted); }
+#mini-pct { width: 4ch; flex: none; text-align: right; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+#mini-pct.muted { opacity: .5; }

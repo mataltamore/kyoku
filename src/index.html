@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Music Player</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <main id="app">
+    <section id="library">
+      <div id="lib-head"><span id="lib-path"></span><span id="lib-count"></span><button id="queue-count" hidden title="Open the queue (Ctrl+Shift+Q)"></button><span id="toast" hidden></span></div>
+      <div id="toolbar">
+        <span id="search-ic"></span>
+        <input id="search" type="text" title="Search (Ctrl+F)" placeholder="Search title (Ctrl+F)" spellcheck="false" autocomplete="off" />
+        <button id="search-clear" hidden title="Clear search (Esc)" aria-label="Clear search"></button>
+        <button id="adv-toggle" title="Advanced search (Ctrl+Shift+F)" aria-label="Advanced search" aria-pressed="false"></button>
+      </div>
+      <div id="advanced" hidden>
+        <label class="adv-group"><span>Search in</span>
+          <select id="adv-scope" title="Which field the search text is matched against"></select>
+        </label>
+        <div class="adv-group" id="adv-sorts"><span>Sort by</span></div>
+        <div class="adv-actions">
+          <button id="adv-playlist" class="adv-btn" title="Create a playlist with the songs shown now, in this order (Ctrl+Shift+S)">Create playlist</button>
+          <button id="adv-reset" class="adv-btn" title="Search in title, sort by title (Ctrl+Shift+R)">Reset</button>
+        </div>
+      </div>
+      <div id="progress" class="off"><i></i></div>
+      <div id="scroll">
+        <div class="row head">
+          <div></div>
+          <div data-sort="title">Title</div>
+          <div data-sort="artist">Artist</div>
+          <div data-sort="album" class="c-album">Album</div>
+          <div data-sort="genre" class="c-genre">Genre</div>
+          <div data-sort="track" class="c-track">Track</div>
+          <div data-sort="duration">Time</div>
+          <div data-sort="year" class="c-year">Year</div>
+        </div>
+        <div id="rows"></div>
+      </div>
+    </section>
+
+    <aside id="player" hidden>
+      <div id="cover"></div>
+      <div id="meta">
+        <div id="meta-main">
+          <div id="title"></div>
+          <div id="artist"></div>
+        </div>
+        <div id="meta-side"></div>
+      </div>
+      <canvas id="viz"></canvas>
+      <div id="seekwrap">
+        <span id="cur">0:00</span>
+        <input id="seek" type="range" min="0" max="1000" value="0" title="Seek (Left / Right arrow: 5 s)" aria-label="Seek" />
+        <span id="dur">0:00</span>
+      </div>
+      <div id="controls">
+        <button id="shuffle" title="Shuffle (S)" aria-label="Shuffle"></button>
+        <button id="prev" title="Previous (P)" aria-label="Previous"></button>
+        <button id="toggle" title="Play / Pause (Space)" aria-label="Play or pause"></button>
+        <button id="next" title="Next (N)" aria-label="Next"></button>
+        <button id="loop" title="Repeat (L)" aria-label="Repeat"></button>
+        <div id="volume">
+          <button id="mute" title="Mute (M)" aria-label="Mute"></button>
+          <input id="vol" type="range" min="0" max="100" value="100" title="Volume (- / +)" aria-label="Volume" />
+          <span id="vol-pct">100%</span>
+        </div>
+      </div>
+      <section id="details-wrap">
+        <button id="details-toggle" title="Show details (D)" aria-expanded="false" aria-controls="details">
+          <span>Details</span><span class="chev" id="details-chevron"></span>
+        </button>
+        <div id="details" hidden></div>
+      </section>
+    </aside>
+  </main>
+  <script type="module" src="js/player/main.js"></script>
+</body>
+</html>
