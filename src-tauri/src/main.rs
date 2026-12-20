@@ -39,12 +39,15 @@ fn create_player_window(app: &tauri::AppHandle) -> tauri::Result<()> {
     let app = app.clone();
     let window = win.clone();
     win.on_window_event(move |event| match event {
-        // With "keep running in background" on, closing only hides the window (the tray icon stays)
+        // With "keep running in background" on, closing hides the window and opens the mini-player (the tray icon stays).
+        // The mini-player is a new window: it must be created off the main thread, which this handler runs on.
         WindowEvent::CloseRequested { api, .. } => {
             let state = app.state::<AppState>();
             if lock(&state.settings).close_to_tray && !state.quitting.load(Ordering::SeqCst) {
                 api.prevent_close();
                 let _ = window.hide();
+                let app = app.clone();
+                tauri::async_runtime::spawn(async move { mini::open(&app) });
             }
         }
         WindowEvent::Destroyed => windows::quit(&app),
@@ -71,6 +74,7 @@ fn main() {
         .on_menu_event(|app, event| menu::on_event(app, event.id().as_ref()))
         .invoke_handler(tauri::generate_handler![
             windows::close_window,
+            windows::player_show,
             library::library_source,
             library::library_scan,
             library::library_details,

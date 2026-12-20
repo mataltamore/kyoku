@@ -69,7 +69,7 @@ export function toggleMute() {
   applyVolume();
 }
 
-// ---------- Mini-player bridge (window opened by a left click on the tray icon) ----------
+// ---------- Mini-player bridge (the window opened when this window is closed in background mode) ----------
 // While it is open the app asks us to publish what it shows; its commands come back through main.js.
 let miniActive = false, lastStatus = 0;
 

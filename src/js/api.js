@@ -58,7 +58,12 @@ export const api = {
 
   // ---- mini-player window
   miniReady: () => send('player', 'mini:active')(true),
-  miniCommand: command => (command.type === 'close' ? invoke('close_window') : send('player', 'player:command')(command)),
+  // close and open are handled by the app (windows); everything else is a command for the player window
+  miniCommand: command => {
+    if (command.type === 'close') return invoke('close_window');
+    if (command.type === 'open') return invoke('player_show');
+    return send('player', 'player:command')(command);
+  },
   miniResize: height => invoke('mini_resize', { height }),
   miniDrag: () => invoke('mini_drag'),
   onMiniTrack: on('mini:track'),

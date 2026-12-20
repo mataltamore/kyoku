@@ -47,9 +47,6 @@ pub struct AppState {
     /// A newer library scan cancels an older one.
     pub scan_id: AtomicU64,
     pub prompt_seq: AtomicU64,
-    /// Tray clicks: a counter to cancel the pending single click, and the time of the last double click.
-    pub tray_click_seq: AtomicU64,
-    pub tray_double_click_ms: AtomicU64,
     pub quitting: AtomicBool,
 }
 
@@ -71,8 +68,6 @@ impl AppState {
             awake: Mutex::default(),
             scan_id: AtomicU64::new(0),
             prompt_seq: AtomicU64::new(0),
-            tray_click_seq: AtomicU64::new(0),
-            tray_double_click_ms: AtomicU64::new(0),
             quitting: AtomicBool::new(false),
         }
     }

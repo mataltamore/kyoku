@@ -1,4 +1,5 @@
-//! The mini-player (left click on the tray icon): a small frameless window in the bottom right corner, always on top.
+//! The mini-player: a small frameless window in the bottom right corner, always on top. It opens when the player window
+//! is closed in background mode, and its open button brings the player window back (windows::show_player).
 //! The audio lives in the player window: it publishes what the mini-player shows (only while it is open, see
 //! `mini:active`) and executes the mini-player's commands. Both travel as events between the two windows.
 
@@ -10,21 +11,15 @@ const WIDTH: f64 = 380.0;
 const MARGIN: f64 = 12.0;
 const FIRST_HEIGHT: f64 = 260.0;
 
-pub fn toggle(app: &AppHandle) {
-    if app.get_webview_window(LABEL).is_some() {
-        close(app);
-    } else {
-        open(app);
-    }
-}
-
 pub fn close(app: &AppHandle) {
     if let Some(win) = app.get_webview_window(LABEL) {
         let _ = win.close();
     }
 }
 
-fn open(app: &AppHandle) {
+/// Hides the player window and opens the mini-player. Creates a window: call it off the main thread only
+/// (a spawned task, see `queue::queue_open`).
+pub fn open(app: &AppHandle) {
     if app.get_webview_window(LABEL).is_some() {
         return;
     }

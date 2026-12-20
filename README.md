@@ -17,7 +17,7 @@ the app's own protocol, so playback needs Windows or macOS).
 - **Queue**: queued songs play before the normal order. Kept in memory only, gone when the app exits.
 - **Playlists**: saved to disk. Create them from the right-click menu or from an advanced search, play them (in order or shuffled) through the queue.
 - **Metadata editor**: edit ten tags and the cover of a song. No external tool needed.
-- **Background mode** (off by default): closing the window keeps the app in the system tray, with a small always-on-top mini-player.
+- **Background mode** (off by default): closing the window keeps the app in the system tray and opens a small always-on-top mini-player in the bottom right corner; its open button brings the player window back.
 - **Themes**: six accent colors. **Responsive** layout: a bottom player bar below 768 px, extra genre and year columns above 1200 px.
 
 ## Requirements
@@ -61,7 +61,8 @@ Pages are plain files in `src/`: there is no front-end build step. If a changed 
 | Player panel | Cover, title, artist, album / genre / track / time / year, visualizer, seek bar, transport, shuffle, repeat, volume, **Details**. |
 | **File** menu | Edit metadata, change source, reload player (re-reads settings, playlists and the library), show the settings / playlists files, exit. |
 | **View** menu | Queue and Playlists windows, advanced search, background mode, minimize / close window (background mode only), theme, developer tools. |
-| Tray | Right click: **Show Music Player**, **Exit**. Left click: mini-player (the player window is hidden while it is open). Double click: the player window (the mini-player closes). |
+| Mini-player | Background mode only: it opens when you close the player window (the player window is hidden while it is open). The open button brings the player window back (the mini-player closes); the close button closes the mini-player and leaves only the tray icon. |
+| Tray | Right click: **Show Music Player**, **Exit**. Clicking the icon does nothing else. |
 
 Every control has a tooltip showing its shortcut.
 
@@ -73,7 +74,7 @@ Every control has a tooltip showing its shortcut.
 | | `Up` `Down` `Home` `End` move in the list, `Enter` play, `Q` add the selected song to the queue |
 | | `Ctrl+F` search (`Esc` clears it), `Ctrl+Shift+F` advanced search, then `Ctrl+Shift+S` create playlist, `Ctrl+Shift+R` reset |
 | Menus | `Ctrl+E` edit metadata, `Ctrl+O` change source, `Ctrl+R` reload player, `Ctrl+Shift+Q` queue, `Ctrl+Shift+P` playlists, `Ctrl+M` minimize, `Ctrl+W` close window, `Ctrl+Q` exit |
-| Mini-player | `Space` `N` `P` `S` `L` `M` `-` `+` `Left` `Right` as above (click it once to give it the focus), `Esc` close |
+| Mini-player | `Space` `N` `P` `S` `L` `M` `-` `+` `Left` `Right` as above (click it once to give it the focus), `O` open the player window, `Esc` close |
 | Playlists window | `Ctrl+N` new, `Enter` play, `S` shuffle, `Q` add to queue, `F2` rename, `Delete` delete, `Up` `Down` choose, `Esc` close |
 | Queue window | `Ctrl+Delete` clear, `Esc` close (double click a song to play it now) |
 | Metadata editor | `Ctrl+O` change cover, `Ctrl+Enter` confirm, `Esc` cancel |

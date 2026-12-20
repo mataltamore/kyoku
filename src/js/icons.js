@@ -22,6 +22,7 @@ export const icons = {
   chevron: stroked('<path d="M6 9l6 6 6-6"/>'),
   search:  stroked('<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>'),
   close:   stroked('<path d="M6 6l12 12M18 6L6 18"/>'),
+  expand:  stroked('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>'),
   note:  svg('<circle cx="12" cy="12" r="4"/>'),
   sort:  svg('<path class="up" d="M12 4l5 6H7z"/><path class="dn" d="M12 20l-5-6h10z"/>'), // the arrows are lit by CSS
 };

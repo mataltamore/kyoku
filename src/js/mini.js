@@ -1,4 +1,5 @@
-// Mini-player window (tray left click): shows what the player window publishes and sends commands back.
+// Mini-player window (opens when the player window is closed in background mode): shows what the player window
+// publishes and sends commands back. Its open button brings the player window back.
 import { api } from './api.js';
 import { fmt, showCover, sideItems, keepFocusOffButtons } from './util.js';
 import { icons } from './icons.js';
@@ -15,6 +16,7 @@ $('m-toggle').innerHTML = icons.play;
 $('m-next').innerHTML = icons.next;
 $('m-loop').innerHTML = icons.loop;
 $('m-mute').innerHTML = icons.volume;
+$('mini-open').innerHTML = icons.expand;
 $('mini-close').innerHTML = icons.close;
 showCover($('mini-cover'), null);
 
@@ -68,6 +70,7 @@ api.onMiniCover(setCover);
 api.onMiniStatus(setStatus);
 
 // ---------- commands back to the player ----------
+$('mini-open').onclick = () => send({ type: 'open' });
 $('mini-close').onclick = () => send({ type: 'close' });
 $('m-shuffle').onclick = () => send({ type: 'shuffle' });
 $('m-prev').onclick = () => send({ type: 'prev' });
@@ -99,7 +102,7 @@ vol.addEventListener('change', () => { adjustingVolume = false; });
 // Same keys as the player window (they work while the mini-player has the focus)
 const KEYS = {
   Space: { type: 'toggle' }, KeyN: { type: 'next' }, KeyP: { type: 'prev' }, KeyS: { type: 'shuffle' },
-  KeyL: { type: 'loop' }, KeyM: { type: 'mute' }, Escape: { type: 'close' },
+  KeyL: { type: 'loop' }, KeyM: { type: 'mute' }, KeyO: { type: 'open' }, Escape: { type: 'close' },
   ArrowLeft: { type: 'seekBy', value: -5 }, ArrowRight: { type: 'seekBy', value: 5 },
   Minus: { type: 'volumeBy', value: -0.05 }, NumpadSubtract: { type: 'volumeBy', value: -0.05 },
   Equal: { type: 'volumeBy', value: 0.05 }, NumpadAdd: { type: 'volumeBy', value: 0.05 },

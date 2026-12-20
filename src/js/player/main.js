@@ -75,7 +75,7 @@ api.onTrackUpdated(({ path, track }) => {
   released = null;
 });
 
-// ---------- Mini-player (tray left click) ----------
+// ---------- Mini-player (opens when this window is closed in background mode) ----------
 // It shows what the player publishes (while it is open) and sends commands back
 api.onMiniActive(setMiniActive);
 api.onPlayerCommand(({ type, value }) => {

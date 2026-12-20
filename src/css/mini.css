@@ -10,12 +10,12 @@
 #mini-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 #mini-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-#mini-head { display: flex; align-items: flex-start; gap: 8px; }
+#mini-head { display: flex; align-items: flex-start; gap: 4px; }
 #mini-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; }
-#mini-close { width: 24px; height: 24px; flex: none; border: 0; color: var(--muted); }
-#mini-close:hover { color: var(--text); }
-#mini-close svg { width: 14px; height: 14px; }
+#mini-open, #mini-close { width: 24px; height: 24px; flex: none; border: 0; color: var(--muted); }
+#mini-open:hover, #mini-close:hover { color: var(--text); }
+#mini-open svg, #mini-close svg { width: 14px; height: 14px; }
 #mini-artist { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 18px; }
 
 /* album, genre, track, time, year: two lines at most, fixed height so the window never jumps */

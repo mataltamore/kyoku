@@ -112,6 +112,12 @@ pub fn show_player(app: &AppHandle) {
     let _ = win.set_focus();
 }
 
+/// The mini-player's open button.
+#[tauri::command]
+pub fn player_show(app: AppHandle) {
+    show_player(&app);
+}
+
 /// Exit for real (with background mode on, closing the window only hides it).
 pub fn quit(app: &AppHandle) {
     app.state::<AppState>().quitting.store(true, std::sync::atomic::Ordering::SeqCst);
