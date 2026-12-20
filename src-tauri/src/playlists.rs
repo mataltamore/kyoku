@@ -21,6 +21,7 @@ pub fn broadcast(app: &AppHandle) {
     menu::refresh_counts(app);
 }
 
+/// Creates the window: call it off the main thread only (async command or spawned task), see `queue::queue_open`.
 pub fn open_window(app: &AppHandle) {
     if windows::reveal_existing(app, "playlists") {
         return;

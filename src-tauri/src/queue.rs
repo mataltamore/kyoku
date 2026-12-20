@@ -10,6 +10,8 @@ use tauri::{AppHandle, Emitter, Manager};
 
 const MAX_ITEMS: usize = 1000;
 
+/// Creates the Queue window. Creating a window must never happen in a synchronous command or on the main thread:
+/// on Windows that deadlocks the whole app (see `queue_open`).
 pub fn open_window(app: &AppHandle) {
     if windows::reveal_existing(app, "queue") {
         return;
@@ -35,7 +37,9 @@ pub fn queue_get(app: AppHandle) -> Vec<QueueItem> {
     lock(&app.state::<AppState>().queue).clone()
 }
 
+/// The "Queue: N" button. `async` on purpose: a synchronous command runs on the main thread, and creating a
+/// window there deadlocks on Windows (the menu, the playlist and editor windows are all opened off the main thread too).
 #[tauri::command]
-pub fn queue_open(app: AppHandle) {
+pub async fn queue_open(app: AppHandle) {
     open_window(&app);
 }

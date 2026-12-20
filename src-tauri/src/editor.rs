@@ -18,6 +18,7 @@ pub struct EditorSession {
     cover: Option<Cover>,
 }
 
+/// Creates the window: call it off the main thread only (async command or spawned task), see `queue::queue_open`.
 pub fn open_window(app: &AppHandle, file: &str) {
     let state = app.state::<AppState>();
     if !state.in_source(file) {
