@@ -1,6 +1,7 @@
 // Which song plays next: the queue, shuffle, repeat and the history for Previous.
 // The audio itself lives in audio.js; the list and the selection in library.js.
 import { api } from '../api.js';
+import { toast } from '../util.js';
 import { loadTrack, setModes } from './audio.js';
 import { getTrack, getView, indexOfPath, trackIndexByPath, select, setPlayingIndex } from './library.js';
 
@@ -121,6 +122,7 @@ export function enqueue(i) {
   if (!getTrack(i)) return;
   queue.push(snap(getTrack(i)));
   syncQueue();
+  toast(`Added to queue: ${getTrack(i).title}`);
 }
 
 // Track index of the next queued song that still exists in the library
@@ -162,6 +164,7 @@ function playPlaylist({ paths, mode }) {
   for (const i of items) queue.push(snap(getTrack(i)));
   if (mode === 'queue') {
     syncQueue();
+    toast(`Added ${items.length} ${items.length === 1 ? 'song' : 'songs'} to queue`);
     return;
   }
   const first = dequeueNext(); // also syncs the queue

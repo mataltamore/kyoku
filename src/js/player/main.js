@@ -1,6 +1,7 @@
 // Player window: wires the pieces together (library list, search, playback order, audio) and handles the
 // keyboard, the playlist notifications, the metadata editor coordination and the mini-player commands.
 import { api, bumpCover } from '../api.js';
+import { toast } from '../util.js';
 import {
   initPlayer,
   loadTrack,
@@ -42,16 +43,6 @@ const $ = (id) => document.getElementById(id);
 
 // ---------- Playlist notifications ----------
 // A short message in the library header, shown when a playlist gains songs or is created
-let toastTimer = 0;
-function toast(text) {
-  $('toast').textContent = text;
-  $('toast').hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    $('toast').hidden = true;
-  }, 3500);
-}
-
 let knownPlaylists = null; // id -> { name, count }
 function toastPlaylistChanges(list) {
   const next = new Map(list.map((l) => [l.id, l]));

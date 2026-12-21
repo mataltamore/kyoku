@@ -8,6 +8,34 @@ export function fmt(sec) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+// Short message in the player's library header (#toast)
+let toastTimer = 0;
+export function toast(text) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = text;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    t.hidden = true;
+  }, 3500);
+}
+
+// Confirms a button press: the label changes for a moment (the button keeps its width) and the button is highlighted
+export function flashButton(btn, text, ms = 1400) {
+  if (btn._flash) clearTimeout(btn._flash.timer);
+  else btn._flash = { label: btn.textContent, width: btn.offsetWidth };
+  btn.style.minWidth = btn._flash.width + 'px';
+  btn.textContent = text;
+  btn.classList.add('flash');
+  btn._flash.timer = setTimeout(() => {
+    btn.textContent = btn._flash.label;
+    btn.style.minWidth = '';
+    btn.classList.remove('flash');
+    btn._flash = null;
+  }, ms);
+}
+
 // Creates an element, optionally with a class and a text
 export function el(tag, className, text) {
   const e = document.createElement(tag);

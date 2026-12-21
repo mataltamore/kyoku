@@ -765,3 +765,10 @@ input[type='range']::-webkit-slider-thumb {
     display: none;
   }
 }
+
+/* Brief confirmation after a button press (see flashButton in util.js) */
+.btn.flash,
+.btn.flash:disabled {
+  color: var(--accent);
+  border-color: var(--accent);
+}

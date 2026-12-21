@@ -81,6 +81,7 @@
 #pl-main {
   flex: 1;
   min-width: 0;
+  min-height: 0; /* lets the songs list scroll when the window is narrow (column layout) */
   display: flex;
   flex-direction: column;
 }
@@ -112,6 +113,7 @@
 }
 #pl-songs {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -193,6 +195,12 @@
 }
 .btn.primary:disabled:hover {
   filter: none;
+}
+/* the Play button is already accent-filled: on confirmation it turns outlined instead */
+.btn.primary.flash {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 /* Narrow window: names above the songs */

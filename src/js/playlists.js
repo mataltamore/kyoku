@@ -1,7 +1,7 @@
 // Playlists window: playlist names on the left, the songs of the selected playlist on the right.
 // Everything is stored by the app and played by the player window; this page only shows it and sends commands.
 import { api, coverUrl } from './api.js';
-import { fmt, el, keepFocusOffButtons, showCover } from './util.js';
+import { fmt, el, keepFocusOffButtons, showCover, flashButton } from './util.js';
 import { icons } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
@@ -128,9 +128,18 @@ $('pl-new').onclick = async () => {
     await refresh();
   }
 };
-$('pl-play').onclick = () => api.playlistPlay({ id: selectedId, mode: 'play' });
-$('pl-shuffle').onclick = () => api.playlistPlay({ id: selectedId, mode: 'shuffle' });
-$('pl-queue').onclick = () => api.playlistPlay({ id: selectedId, mode: 'queue' });
+$('pl-play').onclick = () => {
+  api.playlistPlay({ id: selectedId, mode: 'play' });
+  flashButton($('pl-play'), 'Playing');
+};
+$('pl-shuffle').onclick = () => {
+  api.playlistPlay({ id: selectedId, mode: 'shuffle' });
+  flashButton($('pl-shuffle'), 'Shuffling');
+};
+$('pl-queue').onclick = () => {
+  api.playlistPlay({ id: selectedId, mode: 'queue' });
+  flashButton($('pl-queue'), 'Added \u2713');
+};
 $('pl-rename').onclick = () => api.playlistRename(selectedId);
 $('pl-delete').onclick = () => api.playlistDelete(selectedId);
 
