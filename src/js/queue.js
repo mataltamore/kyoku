@@ -1,6 +1,6 @@
 // Queue window: lists the queue kept by the player window; commands (play now, remove, clear) go back to it.
-import { api } from './api.js';
-import { fmt, el } from './util.js';
+import { api, coverUrl } from './api.js';
+import { fmt, el, showCover } from './util.js';
 import { icons } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
@@ -27,6 +27,9 @@ function render(list) {
     row.title = 'Double click to play now';
     row.ondblclick = () => send({ type: 'play', index: i });
 
+    const cover = el('div', 'r-cover');
+    showCover(cover, q.path ? coverUrl(q.path) : '');
+
     const main = el('div', 'q-main');
     main.append(el('div', 'q-title', q.title), el('div', 'q-artist', q.artist));
 
@@ -41,6 +44,7 @@ function render(list) {
 
     row.append(
       el('div', 'q-num', i + 1),
+      cover,
       main,
       el('div', 'q-time', q.duration > 0 ? fmt(q.duration) : '--:--'),
       remove,

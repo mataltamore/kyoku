@@ -1,7 +1,7 @@
 // Playlists window: playlist names on the left, the songs of the selected playlist on the right.
 // Everything is stored by the app and played by the player window; this page only shows it and sends commands.
-import { api } from './api.js';
-import { fmt, el, keepFocusOffButtons } from './util.js';
+import { api, coverUrl } from './api.js';
+import { fmt, el, keepFocusOffButtons, showCover } from './util.js';
 import { icons } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
@@ -65,6 +65,9 @@ function renderMain() {
       : 'Double click to play from here';
     if (!t.missing) row.ondblclick = () => api.playlistPlay({ id: current.id, start: i, mode: 'play' });
 
+    const cover = el('div', 'r-cover pls-cover');
+    showCover(cover, t.missing ? '' : coverUrl(t.path));
+
     const main = el('div', 'pls-main');
     main.append(el('div', 'pls-title', t.title), el('div', 'pls-artist', t.artist));
 
@@ -78,6 +81,7 @@ function renderMain() {
 
     row.append(
       el('div', 'pls-num', i + 1),
+      cover,
       main,
       el('div', 'pls-time', t.duration > 0 ? fmt(t.duration) : '--:--'),
       remove,
