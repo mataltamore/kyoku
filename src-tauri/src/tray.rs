@@ -9,7 +9,7 @@ use tauri::{
     AppHandle, Manager,
 };
 
-const ID: &str = "main";
+pub const ID: &str = "main";
 pub const SHOW_ID: &str = "tray:show";
 pub const EXIT_ID: &str = "tray:exit";
 
@@ -18,7 +18,7 @@ pub fn update(app: &AppHandle) {
     let background = lock(&app.state::<AppState>().settings).close_to_tray;
     if !background {
         app.remove_tray_by_id(ID);
-        mini::close(app);
+        crate::windows::show_player(app); // also closes the mini-player; never leaves a hidden window without a tray
     } else if app.tray_by_id(ID).is_none() {
         let _ = create(app);
     }

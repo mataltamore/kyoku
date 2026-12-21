@@ -3,7 +3,7 @@
 //! The audio lives in the player window: it publishes what the mini-player shows (only while it is open, see
 //! `mini:active`) and executes the mini-player's commands. Both travel as events between the two windows.
 
-use crate::windows;
+use crate::{state::lock, state::AppState, windows};
 use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition, WebviewWindow, WindowEvent};
 
 const LABEL: &str = "mini";
@@ -20,7 +20,8 @@ pub fn close(app: &AppHandle) {
 /// Hides the player window and opens the mini-player. Creates a window: call it off the main thread only
 /// (a spawned task, see `queue::queue_open`).
 pub fn open(app: &AppHandle) {
-    if app.get_webview_window(LABEL).is_some() {
+    // The mini-player belongs to background mode only: without it nothing is hidden and nothing opens.
+    if !lock(&app.state::<AppState>().settings).close_to_tray || app.get_webview_window(LABEL).is_some() {
         return;
     }
     if let Some(player) = windows::player(app) {

@@ -43,7 +43,9 @@ fn create_player_window(app: &tauri::AppHandle) -> tauri::Result<()> {
         // The mini-player is a new window: it must be created off the main thread, which this handler runs on.
         WindowEvent::CloseRequested { api, .. } => {
             let state = app.state::<AppState>();
-            if lock(&state.settings).close_to_tray && !state.quitting.load(Ordering::SeqCst) {
+            // Background mode needs both the setting and the tray icon (the way back); otherwise closing the window quits.
+            let background = lock(&state.settings).close_to_tray && app.tray_by_id(tray::ID).is_some();
+            if background && !state.quitting.load(Ordering::SeqCst) {
                 api.prevent_close();
                 let _ = window.hide();
                 let app = app.clone();
