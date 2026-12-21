@@ -1,57 +1,65 @@
 <!doctype html>
 <html>
-<head>
-  <meta charset="utf-8" />
-  <title>Kyoku mini</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/mini.css" />
-  <script src="js/theme.js"></script>
-</head>
-<body>
-  <main id="mini">
-    <div id="mini-top">
-      <div id="mini-cover"></div>
-      <div id="mini-info">
-        <div id="mini-head">
-          <div id="mini-title">Nothing playing</div>
-          <button id="mini-open" title="Open the player (O)" aria-label="Open the player"></button>
-          <button id="mini-close" title="Close the mini player (Esc)" aria-label="Close"></button>
-        </div>
-        <div id="mini-artist"></div>
-        <div id="mini-side"></div>
-        <div id="mini-state">
-          <svg id="mini-eq" viewBox="0 0 30 16" aria-hidden="true">
-            <rect x="0" width="4" height="16" rx="1"/>
-            <rect x="6" width="4" height="16" rx="1"/>
-            <rect x="12" width="4" height="16" rx="1"/>
-            <rect x="18" width="4" height="16" rx="1"/>
-            <rect x="24" width="4" height="16" rx="1"/>
-          </svg>
-          <span id="mini-state-text">Nothing playing</span>
+  <head>
+    <meta charset="utf-8" />
+    <title>Kyoku mini</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/mini.css" />
+    <script src="js/theme.js"></script>
+  </head>
+  <body>
+    <main id="mini">
+      <div id="mini-top">
+        <div id="mini-cover"></div>
+        <div id="mini-info">
+          <div id="mini-head">
+            <div id="mini-title">Nothing playing</div>
+            <button id="mini-open" title="Open the player (O)" aria-label="Open the player"></button>
+            <button id="mini-close" title="Close the mini player (Esc)" aria-label="Close"></button>
+          </div>
+          <div id="mini-artist"></div>
+          <div id="mini-side"></div>
+          <div id="mini-state">
+            <svg id="mini-eq" viewBox="0 0 30 16" aria-hidden="true">
+              <rect x="0" width="4" height="16" rx="1" />
+              <rect x="6" width="4" height="16" rx="1" />
+              <rect x="12" width="4" height="16" rx="1" />
+              <rect x="18" width="4" height="16" rx="1" />
+              <rect x="24" width="4" height="16" rx="1" />
+            </svg>
+            <span id="mini-state-text">Nothing playing</span>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div id="mini-seek">
-      <span id="mini-cur">0:00</span>
-      <input id="mini-seekbar" type="range" min="0" max="1000" value="0" title="Seek (Left / Right arrow: 5 s)" aria-label="Seek" />
-      <span id="mini-dur">0:00</span>
-    </div>
+      <div id="mini-seek">
+        <span id="mini-cur">0:00</span>
+        <input
+          id="mini-seekbar"
+          type="range"
+          min="0"
+          max="1000"
+          value="0"
+          title="Seek (Left / Right arrow: 5 s)"
+          aria-label="Seek"
+        />
+        <span id="mini-dur">0:00</span>
+      </div>
 
-    <div id="mini-controls">
-      <button id="m-shuffle" class="mode" title="Shuffle (S)" aria-label="Shuffle"></button>
-      <button id="m-prev" title="Previous (P)" aria-label="Previous"></button>
-      <button id="m-toggle" title="Play / Pause (Space)" aria-label="Play or pause"></button>
-      <button id="m-next" title="Next (N)" aria-label="Next"></button>
-      <button id="m-loop" class="mode" title="Repeat (L)" aria-label="Repeat"></button>
-    </div>
+      <div id="mini-controls">
+        <button id="m-shuffle" class="mode" title="Shuffle (S)" aria-label="Shuffle"></button>
+        <button id="m-prev" title="Previous (P)" aria-label="Previous"></button>
+        <button id="m-toggle" title="Play / Pause (Space)" aria-label="Play or pause"></button>
+        <button id="m-next" title="Next (N)" aria-label="Next"></button>
+        <button id="m-loop" class="mode" title="Repeat (L)" aria-label="Repeat"></button>
+      </div>
 
-    <div id="mini-volume">
-      <button id="m-mute" title="Mute (M)" aria-label="Mute"></button>
-      <input id="mini-vol" type="range" min="0" max="100" value="100" title="Volume (- / +)" aria-label="Volume" />
-      <span id="mini-pct">100%</span>
-    </div>
-  </main>
-  <script type="module" src="js/mini.js"></script>
-</body>
+      <div id="mini-volume">
+        <button id="m-mute" title="Mute (M)" aria-label="Mute"></button>
+        <input id="mini-vol" type="range" min="0" max="100" value="100" title="Volume (- / +)" aria-label="Volume" />
+        <span id="mini-pct">100%</span>
+      </div>
+    </main>
+    <script type="module" src="js/mini.js"></script>
+  </body>
 </html>

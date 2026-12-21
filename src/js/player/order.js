@@ -4,18 +4,21 @@ import { api } from '../api.js';
 import { loadTrack, setModes } from './audio.js';
 import { getTrack, getView, indexOfPath, trackIndexByPath, select, setPlayingIndex } from './library.js';
 
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 
 // Queue (temporary, memory only): queued songs play before the normal order. Afterwards playback continues
 // after `anchor`, the last song played from the list (not from the queue).
 let queue = []; // snapshots: { path, title, artist, duration }
-let playing = -1, anchor = -1, playingFromQueue = false;
+let playing = -1,
+  anchor = -1,
+  playingFromQueue = false;
 
-let shuffle = false, loop = 'off'; // loop: off | all | one. Shuffle and repeat exclude each other.
-const played = new Set();          // songs already played in the current shuffle round
-const history = [];                // previously played songs, for Previous while shuffling
+let shuffle = false,
+  loop = 'off'; // loop: off | all | one. Shuffle and repeat exclude each other.
+const played = new Set(); // songs already played in the current shuffle round
+const history = []; // previously played songs, for Previous while shuffling
 
-const snap = t => ({ path: t.path, title: t.title, artist: t.artist, duration: t.duration });
+const snap = (t) => ({ path: t.path, title: t.title, artist: t.artist, duration: t.duration });
 
 // ---------- Playing ----------
 export function play(i, fromHistory = false, fromQueue = false) {
@@ -37,27 +40,38 @@ export function play(i, fromHistory = false, fromQueue = false) {
 // Shuffle is endless: when every song has been played, a new round starts
 function pickRandom() {
   const view = getView();
-  const rand = list => list[Math.floor(Math.random() * list.length)];
-  const pool = view.filter(i => i !== playing && !played.has(i));
+  const rand = (list) => list[Math.floor(Math.random() * list.length)];
+  const pool = view.filter((i) => i !== playing && !played.has(i));
   if (pool.length) return rand(pool);
   played.clear();
   if (playing >= 0) played.add(playing);
-  return rand(view.filter(i => i !== playing));
+  return rand(view.filter((i) => i !== playing));
 }
 
 // Next/previous follow the current order (filter + sort); queued songs come first
 export function step(delta) {
   if (delta > 0) {
     const queued = dequeueNext();
-    if (queued !== undefined) { play(queued, false, true); return; }
+    if (queued !== undefined) {
+      play(queued, false, true);
+      return;
+    }
   }
   if (playing < 0) return;
   if (shuffle) {
-    if (delta > 0) { const next = pickRandom(); if (next !== undefined) play(next); }
-    else { const prev = history.pop(); if (prev !== undefined) play(prev, true); }
+    if (delta > 0) {
+      const next = pickRandom();
+      if (next !== undefined) play(next);
+    } else {
+      const prev = history.pop();
+      if (prev !== undefined) play(prev, true);
+    }
     return;
   }
-  if (delta < 0 && playingFromQueue && anchor >= 0) { play(anchor); return; } // back to the interrupted song
+  if (delta < 0 && playingFromQueue && anchor >= 0) {
+    play(anchor);
+    return;
+  } // back to the interrupted song
   const view = getView();
   const base = anchor >= 0 ? anchor : playing;
   const pos = view.indexOf(base);
@@ -76,7 +90,10 @@ export function toggleShuffle() {
 
 export function cycleLoop() {
   loop = loop === 'off' ? 'all' : loop === 'all' ? 'one' : 'off';
-  if (loop !== 'off') { shuffle = false; played.clear(); }
+  if (loop !== 'off') {
+    shuffle = false;
+    played.clear();
+  }
   setModes({ shuffle, loop });
 }
 
@@ -120,7 +137,11 @@ function dequeueNext() {
 // A queued song was edited: its snapshot follows
 export function refreshQueued(path, track) {
   let changed = false;
-  for (const q of queue) if (q.path === path) { Object.assign(q, snap(track)); changed = true; }
+  for (const q of queue)
+    if (q.path === path) {
+      Object.assign(q, snap(track));
+      changed = true;
+    }
   if (changed) syncQueue();
 }
 
@@ -128,24 +149,29 @@ export function refreshQueued(path, track) {
 // 'shuffle' does the same in random order, 'queue' only appends.
 function playPlaylist({ paths, mode }) {
   const byPath = trackIndexByPath();
-  const items = paths.map(p => byPath.get(p)).filter(i => i !== undefined);
+  const items = paths.map((p) => byPath.get(p)).filter((i) => i !== undefined);
   if (!items.length) return;
   if (mode === 'shuffle') {
-    for (let n = items.length - 1; n > 0; n--) { // Fisher-Yates
+    for (let n = items.length - 1; n > 0; n--) {
+      // Fisher-Yates
       const k = Math.floor(Math.random() * (n + 1));
       [items[n], items[k]] = [items[k], items[n]];
     }
   }
   if (mode !== 'queue') queue = [];
   for (const i of items) queue.push(snap(getTrack(i)));
-  if (mode === 'queue') { syncQueue(); return; }
+  if (mode === 'queue') {
+    syncQueue();
+    return;
+  }
   const first = dequeueNext(); // also syncs the queue
   if (first !== undefined) play(first, false, true);
 }
 
 export function initOrder() {
   api.onQueueAdd(({ path }) => enqueue(indexOfPath(path)));
-  api.onQueueCommand(({ type, index }) => { // sent by the Queue window
+  api.onQueueCommand(({ type, index }) => {
+    // sent by the Queue window
     const valid = Number.isInteger(index) && index >= 0 && index < queue.length;
     if (type === 'clear') queue = [];
     else if (type === 'remove' && valid) queue.splice(index, 1);

@@ -1,7 +1,7 @@
 // Name prompt / confirmation window. The app decides what it asks (see prompt.rs).
 import { api } from './api.js';
 
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 const cfg = await api.promptInit();
 if (!cfg) api.promptCancel();
 
@@ -36,8 +36,10 @@ async function submit() {
 
 $('pok').onclick = submit;
 $('pcancel').onclick = () => api.promptCancel();
-$('pinput').addEventListener('input', () => { $('perror').textContent = ''; });
-document.addEventListener('keydown', e => {
+$('pinput').addEventListener('input', () => {
+  $('perror').textContent = '';
+});
+document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && cfg.input) submit(); // in a confirmation Enter presses the focused (confirm) button
   if (e.key === 'Escape') api.promptCancel();
 });

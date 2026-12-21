@@ -24,7 +24,7 @@ the app's own protocol, so playback needs Windows or macOS).
 
 To run from source or build:
 
-- [Rust](https://rustup.rs) (1.82 or newer). On Windows also the *Microsoft C++ Build Tools* ("Desktop development with C++"), see the
+- [Rust](https://rustup.rs) (1.82 or newer). On Windows also the _Microsoft C++ Build Tools_ ("Desktop development with C++"), see the
   [Tauri prerequisites](https://tauri.app/start/prerequisites/). The WebView2 runtime is already part of Windows 11.
 - Node.js (any current version), only to run the Tauri command line tool.
 
@@ -40,12 +40,13 @@ npm run dev
 The first build compiles the Rust dependencies and takes a few minutes; later starts are quick. Until a source is chosen the list shows a hint:
 choose **File > Change source** and pick your music folder; the choice is remembered.
 
-| Command | Result |
-| --- | --- |
-| `npm run dev` | Runs the app from source. |
-| `npm run build:exe` | `src-tauri/target/release/kyoku.exe`, a single file you can copy anywhere (needs WebView2, part of Windows 11). |
-| `npm run build` | The above plus an installer in `src-tauri/target/release/bundle/nsis/`. |
-| `npm test` | Rust unit tests (see Tests). |
+| Command             | Result                                                                                                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`       | Runs the app from source.                                                                                            |
+| `npm run build:exe` | `src-tauri/target/release/kyoku.exe`, a single file you can copy anywhere (needs WebView2, part of Windows 11).      |
+| `npm run build`     | The above plus an installer in `src-tauri/target/release/bundle/nsis/`.                                              |
+| `npm test`          | Rust unit tests (see Tests).                                                                                         |
+| `npm run format`    | Formats the pages, JSON and Markdown with Prettier (`npm run format:check` only checks). Rust files are not covered. |
 
 Pages are plain files in `src/`: there is no front-end build step. If a changed page does not show up, restart `npm run dev`.
 
@@ -53,31 +54,31 @@ Pages are plain files in `src/`: there is no front-end build step. If a changed 
 
 ## Using the app
 
-| Area | What it does |
-| --- | --- |
-| Song list | Click to select, double click or `Enter` to play, right click for **Add to queue**, **Add to playlist**, **Edit metadata**. |
-| Search bar | Filters the list. The sliders button (or **View > Advanced search**) opens the advanced panel: search field, up to three sort levels, **Create playlist** (saves the songs shown, in the shown order), **Reset**. |
-| Player panel | Cover, title, artist, album / genre / track / time / year, visualizer, seek bar, transport, shuffle, repeat, volume, **Details**. |
-| **File** menu | Edit metadata, change source, reload player (re-reads settings, playlists and the library), show the settings / playlists files, exit. |
-| **View** menu | Queue and Playlists windows, advanced search, background mode, minimize / close window (background mode only), theme, developer tools. |
-| Mini-player | Background mode only: it opens when you close the player window (the player window is hidden while it is open). The open button brings the player window back (the mini-player closes); the close button closes the mini-player and leaves only the tray icon. |
-| Tray | Right click: **Show Kyoku**, **Exit**. Clicking the icon does nothing else. |
+| Area          | What it does                                                                                                                                                                                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Song list     | Click to select, double click or `Enter` to play, right click for **Add to queue**, **Add to playlist**, **Edit metadata**.                                                                                                                                    |
+| Search bar    | Filters the list. The sliders button (or **View > Advanced search**) opens the advanced panel: search field, up to three sort levels, **Create playlist** (saves the songs shown, in the shown order), **Reset**.                                              |
+| Player panel  | Cover, title, artist, album / genre / track / time / year, visualizer, seek bar, transport, shuffle, repeat, volume, **Details**.                                                                                                                              |
+| **File** menu | Edit metadata, change source, reload player (re-reads settings, playlists and the library), show the settings / playlists files, exit.                                                                                                                         |
+| **View** menu | Queue and Playlists windows, advanced search, background mode, minimize / close window (background mode only), theme, developer tools.                                                                                                                         |
+| Mini-player   | Background mode only: it opens when you close the player window (the player window is hidden while it is open). The open button brings the player window back (the mini-player closes); the close button closes the mini-player and leaves only the tray icon. |
+| Tray          | Right click: **Show Kyoku**, **Exit**. Clicking the icon does nothing else.                                                                                                                                                                                    |
 
 Every control has a tooltip showing its shortcut.
 
 ### Keyboard shortcuts
 
-| Where | Keys |
-| --- | --- |
-| Player window | `Space` play/pause, `N` next, `P` previous, `S` shuffle, `L` repeat (off, all, one), `M` mute, `-` / `+` volume, `Left` / `Right` seek 5 s, `D` details |
-| | `Up` `Down` `Home` `End` move in the list, `Enter` play, `Q` add the selected song to the queue |
-| | `Ctrl+F` search (`Esc` clears it), `Ctrl+Shift+F` advanced search, then `Ctrl+Shift+S` create playlist, `Ctrl+Shift+R` reset |
-| Menus | `Ctrl+E` edit metadata, `Ctrl+O` change source, `Ctrl+R` reload player, `Ctrl+Shift+Q` queue, `Ctrl+Shift+P` playlists, `Ctrl+M` minimize, `Ctrl+W` close window, `Ctrl+Q` exit |
-| Mini-player | `Space` `N` `P` `S` `L` `M` `-` `+` `Left` `Right` as above (click it once to give it the focus), `O` open the player window, `Esc` close |
-| Playlists window | `Ctrl+N` new, `Enter` play, `S` shuffle, `Q` add to queue, `F2` rename, `Delete` delete, `Up` `Down` choose, `Esc` close |
-| Queue window | `Ctrl+Delete` clear, `Esc` close (double click a song to play it now) |
-| Metadata editor | `Ctrl+O` change cover, `Ctrl+Enter` confirm, `Esc` cancel |
-| Name and delete windows | `Enter` confirm, `Esc` cancel |
+| Where                   | Keys                                                                                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Player window           | `Space` play/pause, `N` next, `P` previous, `S` shuffle, `L` repeat (off, all, one), `M` mute, `-` / `+` volume, `Left` / `Right` seek 5 s, `D` details                         |
+|                         | `Up` `Down` `Home` `End` move in the list, `Enter` play, `Q` add the selected song to the queue                                                                                 |
+|                         | `Ctrl+F` search (`Esc` clears it), `Ctrl+Shift+F` advanced search, then `Ctrl+Shift+S` create playlist, `Ctrl+Shift+R` reset                                                    |
+| Menus                   | `Ctrl+E` edit metadata, `Ctrl+O` change source, `Ctrl+R` reload player, `Ctrl+Shift+Q` queue, `Ctrl+Shift+P` playlists, `Ctrl+M` minimize, `Ctrl+W` close window, `Ctrl+Q` exit |
+| Mini-player             | `Space` `N` `P` `S` `L` `M` `-` `+` `Left` `Right` as above (click it once to give it the focus), `O` open the player window, `Esc` close                                       |
+| Playlists window        | `Ctrl+N` new, `Enter` play, `S` shuffle, `Q` add to queue, `F2` rename, `Delete` delete, `Up` `Down` choose, `Esc` close                                                        |
+| Queue window            | `Ctrl+Delete` clear, `Esc` close (double click a song to play it now)                                                                                                           |
+| Metadata editor         | `Ctrl+O` change cover, `Ctrl+Enter` confirm, `Esc` cancel                                                                                                                       |
+| Name and delete windows | `Enter` confirm, `Esc` cancel                                                                                                                                                   |
 
 Letter and arrow shortcuts are ignored while you type in the search box.
 
@@ -98,11 +99,11 @@ The JSON files can be edited while the app is off, or followed by **File > Reloa
 
 `settings.json`
 
-| Key | Default | Meaning |
-| --- | --- | --- |
-| `sourceDir` | `""` | The music folder (set with **File > Change source**). |
-| `closeToTray` | `false` | Background mode: closing the window hides it to the tray. Also in **View**. |
-| `theme` | `"green"` | `blue`, `purple`, `red`, `yellow`, `orange` or `green`. Also in **View > Choose a theme**. |
+| Key           | Default   | Meaning                                                                                    |
+| ------------- | --------- | ------------------------------------------------------------------------------------------ |
+| `sourceDir`   | `""`      | The music folder (set with **File > Change source**).                                      |
+| `closeToTray` | `false`   | Background mode: closing the window hides it to the tray. Also in **View**.                |
+| `theme`       | `"green"` | `blue`, `purple`, `red`, `yellow`, `orange` or `green`. Also in **View > Choose a theme**. |
 
 `playlists.json`: `{ "playlists": [ { "id": "...", "name": "Road trip", "songs": ["C:\\Music\\a.mp3", "..."] } ] }`.
 A playlist without an `id` gets one when the file is loaded; an unreadable file is copied to `playlists.json.broken` before anything is saved over it.
@@ -156,15 +157,15 @@ How the pieces fit:
 
 ### Common changes
 
-| To... | Edit |
-| --- | --- |
-| Support another audio format | `AUDIO_TYPES` in `library.rs` (lofty reads many formats; add a label in `container_name` in `tags.rs`) |
-| Make another tag editable | one line in `FIELDS` in `tags.rs` |
-| Show another tag in Details | one line in `TAG_ROWS` in `tags.rs` |
-| Add a theme color | `THEMES` in `settings.rs` |
+| To...                        | Edit                                                                                                       |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Support another audio format | `AUDIO_TYPES` in `library.rs` (lofty reads many formats; add a label in `container_name` in `tags.rs`)     |
+| Make another tag editable    | one line in `FIELDS` in `tags.rs`                                                                          |
+| Show another tag in Details  | one line in `TAG_ROWS` in `tags.rs`                                                                        |
+| Add a theme color            | `THEMES` in `settings.rs`                                                                                  |
 | Change what a list row shows | `renderRow` in `src/js/player/library.js`, plus `--cols` in `css/style.css` and the header in `index.html` |
-| Add a command | a `#[tauri::command]` function, its name in `generate_handler!` in `main.rs`, one line in `src/js/api.js` |
-| Add a menu item | `menu::build` (the item) and `menu::handle` (what it does) in `menu.rs` |
+| Add a command                | a `#[tauri::command]` function, its name in `generate_handler!` in `main.rs`, one line in `src/js/api.js`  |
+| Add a menu item              | `menu::build` (the item) and `menu::handle` (what it does) in `menu.rs`                                    |
 
 ## Tests
 

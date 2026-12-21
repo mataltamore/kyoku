@@ -5,13 +5,14 @@ import { el } from '../util.js';
 import { icons } from '../icons.js';
 import { getFilter, getView, getTrack, setQuery, setScope, setSorts, selectFirstIfOutsideView } from './library.js';
 
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 const search = $('search');
 const DEFAULT_SORTS = [{ key: 'title', dir: 1 }];
 let searchTimer = 0;
 
 // ---------- Search box ----------
-function showQuery(value) { // puts the text in the box and shows or hides the clear button
+function showQuery(value) {
+  // puts the text in the box and shows or hides the clear button
   search.value = value;
   $('search-clear').hidden = !value;
 }
@@ -46,17 +47,33 @@ function resort(sorts) {
 
 // ---------- Advanced search ----------
 // Pick the field to search in and up to 3 sort levels, e.g. search album + sort by artist then track.
-const SCOPES = [['title', 'Title'], ['artist', 'Artist'], ['album', 'Album'], ['genre', 'Genre'], ['year', 'Year'], ['all', 'All fields']];
-const SORT_KEYS = [['title', 'Title'], ['artist', 'Artist'], ['album', 'Album'], ['genre', 'Genre'], ['track', 'Track'], ['duration', 'Time'], ['year', 'Year']];
+const SCOPES = [
+  ['title', 'Title'],
+  ['artist', 'Artist'],
+  ['album', 'Album'],
+  ['genre', 'Genre'],
+  ['year', 'Year'],
+  ['all', 'All fields'],
+];
+const SORT_KEYS = [
+  ['title', 'Title'],
+  ['artist', 'Artist'],
+  ['album', 'Album'],
+  ['genre', 'Genre'],
+  ['track', 'Track'],
+  ['duration', 'Time'],
+  ['year', 'Year'],
+];
 const MAX_LEVELS = 3;
 const levelEls = []; // { key: <select>, dir: <button> } per sort level
 
-const scopeLabel = value => SCOPES.find(s => s[0] === value)[1];
+const scopeLabel = (value) => SCOPES.find((s) => s[0] === value)[1];
 
 function chooseScope(value, apply = true) {
   setScope(value, apply);
   $('adv-scope').value = value;
-  search.placeholder = value === 'all' ? 'Search everything (Ctrl+F)' : `Search ${scopeLabel(value).toLowerCase()} (Ctrl+F)`;
+  search.placeholder =
+    value === 'all' ? 'Search everything (Ctrl+F)' : `Search ${scopeLabel(value).toLowerCase()} (Ctrl+F)`;
 }
 
 function renderAdvancedSorts() {
@@ -85,7 +102,7 @@ function flipLevel(i) {
 
 function buildAdvanced() {
   $('adv-scope').replaceChildren(...SCOPES.map(([value, label]) => new Option(label, value)));
-  $('adv-scope').onchange = e => chooseScope(e.target.value);
+  $('adv-scope').onchange = (e) => chooseScope(e.target.value);
 
   for (let i = 0; i < MAX_LEVELS; i++) {
     if (i > 0) $('adv-sorts').appendChild(el('span', 'adv-then', 'then'));
@@ -99,19 +116,20 @@ function buildAdvanced() {
     levelEls.push({ key, dir });
   }
 
-  $('adv-playlist').onclick = () => { // playlist from the songs shown now, in this order
+  $('adv-playlist').onclick = () => {
+    // playlist from the songs shown now, in this order
     const view = getView();
     if (!view.length) return;
     const { query, scope } = getFilter();
     const q = query.trim();
     api.playlistFromList({
       name: !q ? '' : scope === 'all' ? q : `${scopeLabel(scope)}: ${q}`,
-      paths: view.map(i => getTrack(i).path),
+      paths: view.map((i) => getTrack(i).path),
     });
   };
   $('adv-reset').onclick = () => {
     chooseScope('title', false);
-    resort(DEFAULT_SORTS.map(s => ({ ...s }))); // redraws once, with the new scope too
+    resort(DEFAULT_SORTS.map((s) => ({ ...s }))); // redraws once, with the new scope too
   };
 }
 
@@ -133,16 +151,27 @@ export function onViewChanged(view) {
 export function handleSearchKey(e) {
   const mod = e.ctrlKey || e.metaKey;
   if (mod && e.shiftKey && !$('advanced').hidden) {
-    if (e.code === 'KeyS') { $('adv-playlist').click(); e.preventDefault(); return true; }
-    if (e.code === 'KeyR') { $('adv-reset').click(); e.preventDefault(); return true; }
+    if (e.code === 'KeyS') {
+      $('adv-playlist').click();
+      e.preventDefault();
+      return true;
+    }
+    if (e.code === 'KeyR') {
+      $('adv-reset').click();
+      e.preventDefault();
+      return true;
+    }
   }
-  if (e.target.closest && e.target.closest('#advanced')) { // dropdowns keep their own arrow/enter keys
+  if (e.target.closest && e.target.closest('#advanced')) {
+    // dropdowns keep their own arrow/enter keys
     if (e.key === 'Escape') toggleAdvanced(false);
     return true;
   }
-  if (e.target === search) { // while typing only these keys are shortcuts
+  if (e.target === search) {
+    // while typing only these keys are shortcuts
     if (e.key === 'Escape') {
-      if (search.value) clearSearch(); else search.blur();
+      if (search.value) clearSearch();
+      else search.blur();
     } else if (e.key === 'ArrowDown' || e.key === 'Enter') {
       clearTimeout(searchTimer);
       setQuery(search.value);
@@ -152,7 +181,11 @@ export function handleSearchKey(e) {
     e.preventDefault();
     return true;
   }
-  if (mod && e.code === 'KeyF') { focusSearch(); e.preventDefault(); return true; }
+  if (mod && e.code === 'KeyF') {
+    focusSearch();
+    e.preventDefault();
+    return true;
+  }
   return false;
 }
 
@@ -164,15 +197,21 @@ export function initSearch() {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => setQuery(search.value), 120);
   });
-  $('search-clear').onclick = () => { clearSearch(); search.focus(); };
+  $('search-clear').onclick = () => {
+    clearSearch();
+    search.focus();
+  };
 
   for (const h of headers) {
     h.innerHTML = `<span class="sort-label">${h.textContent}</span><span class="sort-ic">${icons.sort}</span>`;
     h.title = `Sort by ${h.textContent.trim().toLowerCase()}`;
     h.onclick = () => {
-      const key = h.dataset.sort, first = getFilter().sorts[0];
+      const key = h.dataset.sort,
+        first = getFilter().sorts[0];
       // same column: flip the primary level (keeps the other levels); another column: plain single sort
-      resort(first && first.key === key ? [{ key, dir: -first.dir }, ...getFilter().sorts.slice(1)] : [{ key, dir: 1 }]);
+      resort(
+        first && first.key === key ? [{ key, dir: -first.dir }, ...getFilter().sorts.slice(1)] : [{ key, dir: 1 }],
+      );
     };
   }
 

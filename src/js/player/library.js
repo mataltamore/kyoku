@@ -5,40 +5,49 @@ import { api, coverUrl } from '../api.js';
 import { fmt, el, showCover } from '../util.js';
 import { icons } from '../icons.js';
 
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 
 // ---------- State ----------
 // tracks and rowEls are indexed by "track index" (scan order); selected, playing and the entries of `view`
 // are track indices. view = the track indices shown now (filtered + sorted), in display order.
-let tracks = [], rowEls = [], view = [];
-let selected = -1, playing = -1, loading = false;
+let tracks = [],
+  rowEls = [],
+  view = [];
+let selected = -1,
+  playing = -1,
+  loading = false;
 
 // What the search controls choose. scope: the field the search text is matched against (title | artist | album |
 // genre | year | all). sorts: first = primary; key: title | artist | album | genre | track | duration | year.
 const filter = { query: '', scope: 'title', sorts: [{ key: 'title', dir: 1 }] };
 
-let scanId = null, scanDir = '', scanTotal = 0;
+let scanId = null,
+  scanDir = '',
+  scanTotal = 0;
 let hooks = {}; // onPlay(i), onReset(), onSourceChanged(), onViewChanged(view)
 
-export const getTrack = i => tracks[i];
+export const getTrack = (i) => tracks[i];
 export const getView = () => view;
 export const getSelected = () => selected;
 export const getFilter = () => filter;
-export const indexOfPath = path => tracks.findIndex(t => t.path === path);
+export const indexOfPath = (path) => tracks.findIndex((t) => t.path === path);
 export const trackIndexByPath = () => new Map(tracks.map((t, i) => [t.path, i]));
 
 // ---------- Rows ----------
-const durText = sec => (sec > 0 ? fmt(sec) : '--:--');
+const durText = (sec) => (sec > 0 ? fmt(sec) : '--:--');
 
 // Covers are requested only for rows scrolled into view
-const observer = new IntersectionObserver(entries => {
-  for (const e of entries) {
-    if (!e.isIntersecting) continue;
-    observer.unobserve(e.target);
-    const t = tracks[e.target.dataset.index];
-    if (t) showCover(e.target.querySelector('.r-cover'), coverUrl(t.path));
-  }
-}, { root: $('scroll') });
+const observer = new IntersectionObserver(
+  (entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      observer.unobserve(e.target);
+      const t = tracks[e.target.dataset.index];
+      if (t) showCover(e.target.querySelector('.r-cover'), coverUrl(t.path));
+    }
+  },
+  { root: $('scroll') },
+);
 
 // Row template: edit this to change what a row shows.
 // Keep the column order in sync with --cols in style.css and the header in index.html.
@@ -61,9 +70,10 @@ function renderRow(t, i) {
   row.querySelector('.r-track').textContent = t.track ?? '';
   row.querySelector('.r-dur').textContent = durText(t.duration);
   row.querySelector('.r-year').textContent = t.year ?? '';
-  row.onclick = () => select(i);                 // single click: select
-  row.ondblclick = () => hooks.onPlay(i);        // double click: play
-  row.oncontextmenu = e => {                     // right click: select + context menu
+  row.onclick = () => select(i); // single click: select
+  row.ondblclick = () => hooks.onPlay(i); // double click: play
+  row.oncontextmenu = (e) => {
+    // right click: select + context menu
     e.preventDefault();
     select(i);
     api.showRowMenu(t.path);
@@ -99,15 +109,21 @@ export function fillDuration(path, seconds) {
 // ---------- Filter and sort ----------
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 const NUMERIC = new Set(['duration', 'year', 'track']);
-const isEmpty = v => v === '' || v == null || v === 0;
+const isEmpty = (v) => v === '' || v == null || v === 0;
 // lower-case, accent-insensitive text for searching
-const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const norm = (s) =>
+  String(s)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 // Multi-level compare: the next level only decides when the previous ones are equal
 function compare(a, b) {
   for (const { key, dir } of filter.sorts) {
-    const x = tracks[a][key], y = tracks[b][key];
-    const ex = isEmpty(x), ey = isEmpty(y);
+    const x = tracks[a][key],
+      y = tracks[b][key];
+    const ex = isEmpty(x),
+      ey = isEmpty(y);
     if (ex !== ey) return ex ? 1 : -1; // empty values always last
     if (ex) continue;
     const r = NUMERIC.has(key) ? Number(x) - Number(y) : collator.compare(String(x), String(y));
@@ -122,14 +138,17 @@ function searchText(t) {
   const cache = (t._s ??= {});
   const { scope } = filter;
   if (cache[scope] === undefined) {
-    cache[scope] = norm(scope === 'all' ? SEARCH_FIELDS.map(f => t[f] ?? '').join(' ') : (t[scope] ?? ''));
+    cache[scope] = norm(scope === 'all' ? SEARCH_FIELDS.map((f) => t[f] ?? '').join(' ') : (t[scope] ?? ''));
   }
   return cache[scope];
 }
 
 function emptyMessage() {
-  if (tracks.length) return `Nothing found for "${filter.query.trim()}" in ${filter.scope === 'all' ? 'any field' : filter.scope}.`;
-  return scanDir ? 'No .opus or .mp3 files found in this folder.' : 'Start by choosing your music folder: File > Change source.';
+  if (tracks.length)
+    return `Nothing found for "${filter.query.trim()}" in ${filter.scope === 'all' ? 'any field' : filter.scope}.`;
+  return scanDir
+    ? 'No .opus or .mp3 files found in this folder.'
+    : 'Start by choosing your music folder: File > Change source.';
 }
 
 // Recomputes `view` from the search text and the sort levels, then redraws the rows
@@ -137,7 +156,7 @@ export function applyView() {
   const words = norm(filter.query.trim()).split(/\s+/).filter(Boolean); // every word must match
   view = [];
   for (let i = 0; i < tracks.length; i++) {
-    if (!words.length || words.every(w => searchText(tracks[i]).includes(w))) view.push(i);
+    if (!words.length || words.every((w) => searchText(tracks[i]).includes(w))) view.push(i);
   }
   if (filter.sorts.length) view.sort(compare);
 
@@ -156,7 +175,11 @@ export function applyView() {
 // Coalesces many calls (library batches) into one redraw per frame
 let viewFrame = 0;
 const scheduleView = () => {
-  if (!viewFrame) viewFrame = requestAnimationFrame(() => { viewFrame = 0; applyView(); });
+  if (!viewFrame)
+    viewFrame = requestAnimationFrame(() => {
+      viewFrame = 0;
+      applyView();
+    });
 };
 
 function updateCount() {
@@ -166,8 +189,14 @@ function updateCount() {
 }
 
 // Used by search.js
-export function setQuery(query) { filter.query = query; applyView(); }
-export function setScope(scope, apply = true) { filter.scope = scope; if (apply) applyView(); }
+export function setQuery(query) {
+  filter.query = query;
+  applyView();
+}
+export function setScope(scope, apply = true) {
+  filter.scope = scope;
+  if (apply) applyView();
+}
 export function setSorts(sorts) {
   filter.sorts = sorts;
   applyView();
@@ -236,13 +265,15 @@ let loadToken = 0;
 export function load() {
   const token = ++loadToken;
   scanId = null; // ignore events from any older scan
-  tracks = []; rowEls = []; view = [];
+  tracks = [];
+  rowEls = [];
+  view = [];
   selected = playing = -1;
   loading = true;
   hooks.onReset();
   $('rows').replaceChildren();
   api.setSelection(null);
-  api.getSource().then(dir => {
+  api.getSource().then((dir) => {
     if (token !== loadToken) return; // another load started meanwhile
     if (dir) startScan();
     else showNoSource();
@@ -253,7 +284,7 @@ function startScan() {
   $('lib-count').textContent = 'Loading...';
   setProgress('indeterminate');
   showSkeleton();
-  api.scan().then(res => {
+  api.scan().then((res) => {
     if (res.id !== scanId) return; // superseded by a newer scan
     loading = false;
     setProgress('off');
@@ -274,7 +305,7 @@ function showNoSource() {
 export function initLibrary(h) {
   hooks = h;
   api.onReload(load);
-  api.onStart(d => {
+  api.onStart((d) => {
     if (scanDir && d.dir !== scanDir) hooks.onSourceChanged(); // new source: queued files no longer apply
     scanId = d.id;
     scanDir = d.dir;
@@ -282,7 +313,7 @@ export function initLibrary(h) {
     $('lib-path').textContent = d.dir || 'No source selected';
     if (d.total) setProgress('determinate', 0);
   });
-  api.onBatch(d => {
+  api.onBatch((d) => {
     if (d.id !== scanId) return;
     for (const t of d.tracks) addTrack(t);
     scheduleView(); // also replaces the skeleton rows

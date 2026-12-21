@@ -428,12 +428,12 @@ mod tests {
 
         let before = audio_md5(&file);
         let png = Cover { data: fs::read(dir.join("cover.png")).unwrap(), mime: "image/png".into() };
-        let edit = values(&[("title", "New \"title\"; é"), ("artist", ""), ("album", "Alb"), ("year", "2021-05-03"), ("track", "3/12"), ("disc", "1/2"), ("comment", "line1\nline2"), ("genre", "Jazz")]);
+        let edit = values(&[("title", "New \"title\"; \u{e9}"), ("artist", ""), ("album", "Alb"), ("year", "2021-05-03"), ("track", "3/12"), ("disc", "1/2"), ("comment", "line1\nline2"), ("genre", "Jazz")]);
         write(&file, &edit, Some(&png)).unwrap();
 
         let after = read_fields(&file).unwrap();
         let get = |k: &str| after.iter().find(|f| f.key == k).unwrap().value.clone();
-        assert_eq!(get("title"), "New \"title\"; é");
+        assert_eq!(get("title"), "New \"title\"; \u{e9}");
         assert_eq!(get("artist"), ""); // removed
         assert_eq!(get("album"), "Alb");
         assert_eq!(get("year"), "2021-05-03");

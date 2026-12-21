@@ -4,10 +4,14 @@ import { api } from './api.js';
 import { fmt, showCover, sideItems, keepFocusOffButtons } from './util.js';
 import { icons } from './icons.js';
 
-const $ = id => document.getElementById(id);
-const send = cmd => api.miniCommand(cmd);
-let hasTrack = false, seeking = false, adjustingVolume = false;
-let currentVolume = 1, currentMuted = false, currentDur = 0;
+const $ = (id) => document.getElementById(id);
+const send = (cmd) => api.miniCommand(cmd);
+let hasTrack = false,
+  seeking = false,
+  adjustingVolume = false;
+let currentVolume = 1,
+  currentMuted = false,
+  currentDur = 0;
 
 // ---------- static icons ----------
 $('m-shuffle').innerHTML = icons.shuffle;
@@ -27,7 +31,16 @@ function setTrack(t) {
   $('mini-title').textContent = $('mini-title').title = t ? t.title : 'Nothing playing';
   $('mini-artist').textContent = t ? t.artist : '';
   $('mini-side').replaceChildren(...(t ? sideItems(t, t.duration) : []));
-  if (!t) setStatus({ playing: false, time: 0, dur: 0, shuffle: false, loop: 'off', volume: currentVolume, muted: currentMuted });
+  if (!t)
+    setStatus({
+      playing: false,
+      time: 0,
+      dur: 0,
+      shuffle: false,
+      loop: 'off',
+      volume: currentVolume,
+      muted: currentMuted,
+    });
 }
 
 function setCover(url) {
@@ -82,7 +95,8 @@ $('m-mute').onclick = () => send({ type: 'mute' });
 const seekbar = $('mini-seekbar');
 seekbar.addEventListener('pointerdown', () => (seeking = true));
 seekbar.addEventListener('pointercancel', () => (seeking = false));
-seekbar.addEventListener('input', () => { // preview while dragging
+seekbar.addEventListener('input', () => {
+  // preview while dragging
   $('mini-cur').textContent = fmt((seekbar.value / 1000) * currentDur);
 });
 seekbar.addEventListener('change', () => {
@@ -97,17 +111,28 @@ vol.addEventListener('input', () => {
   $('mini-pct').textContent = `${vol.value}%`;
   send({ type: 'volume', value: vol.value / 100 });
 });
-vol.addEventListener('change', () => { adjustingVolume = false; });
+vol.addEventListener('change', () => {
+  adjustingVolume = false;
+});
 
 // Same keys as the player window (they work while the mini-player has the focus)
 const KEYS = {
-  Space: { type: 'toggle' }, KeyN: { type: 'next' }, KeyP: { type: 'prev' }, KeyS: { type: 'shuffle' },
-  KeyL: { type: 'loop' }, KeyM: { type: 'mute' }, KeyO: { type: 'open' }, Escape: { type: 'close' },
-  ArrowLeft: { type: 'seekBy', value: -5 }, ArrowRight: { type: 'seekBy', value: 5 },
-  Minus: { type: 'volumeBy', value: -0.05 }, NumpadSubtract: { type: 'volumeBy', value: -0.05 },
-  Equal: { type: 'volumeBy', value: 0.05 }, NumpadAdd: { type: 'volumeBy', value: 0.05 },
+  Space: { type: 'toggle' },
+  KeyN: { type: 'next' },
+  KeyP: { type: 'prev' },
+  KeyS: { type: 'shuffle' },
+  KeyL: { type: 'loop' },
+  KeyM: { type: 'mute' },
+  KeyO: { type: 'open' },
+  Escape: { type: 'close' },
+  ArrowLeft: { type: 'seekBy', value: -5 },
+  ArrowRight: { type: 'seekBy', value: 5 },
+  Minus: { type: 'volumeBy', value: -0.05 },
+  NumpadSubtract: { type: 'volumeBy', value: -0.05 },
+  Equal: { type: 'volumeBy', value: 0.05 },
+  NumpadAdd: { type: 'volumeBy', value: 0.05 },
 };
-document.addEventListener('keydown', e => {
+document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const cmd = KEYS[e.code];
   if (!cmd) return;
@@ -118,7 +143,7 @@ document.addEventListener('keydown', e => {
 keepFocusOffButtons();
 
 // No title bar: pressing an empty area drags the window
-document.addEventListener('mousedown', e => {
+document.addEventListener('mousedown', (e) => {
   if (e.button === 0 && !e.target.closest('button, input')) api.miniDrag();
 });
 

@@ -2,7 +2,7 @@
 import { api, coverUrl } from './api.js';
 import { el, showCover } from './util.js';
 
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 const data = await api.editorGet();
 if (!data) api.editorCancel();
 
@@ -38,7 +38,7 @@ $('cancel').onclick = () => api.editorCancel();
 $('confirm').onclick = async () => {
   $('eerror').textContent = '';
   const values = {};
-  document.querySelectorAll('[data-key]').forEach(field => (values[field.dataset.key] = field.value));
+  document.querySelectorAll('[data-key]').forEach((field) => (values[field.dataset.key] = field.value));
   setBusy(true);
   const res = await api.editorSave(values); // window closes itself on success
   if (!res.ok) {
@@ -47,8 +47,11 @@ $('confirm').onclick = async () => {
   }
 };
 
-document.addEventListener('keydown', e => {
+document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') api.editorCancel();
   if (e.key === 'Enter' && e.ctrlKey) $('confirm').click();
-  if (e.ctrlKey && e.code === 'KeyO') { $('pick').click(); e.preventDefault(); }
+  if (e.ctrlKey && e.code === 'KeyO') {
+    $('pick').click();
+    e.preventDefault();
+  }
 });

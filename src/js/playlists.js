@@ -4,16 +4,18 @@ import { api } from './api.js';
 import { fmt, el, keepFocusOffButtons } from './util.js';
 import { icons } from './icons.js';
 
-const $ = id => document.getElementById(id);
-let lists = [];       // [{ id, name, count }]
-let current = null;   // { id, name, tracks: [{ path, title, artist, duration, missing }] }
+const $ = (id) => document.getElementById(id);
+let lists = []; // [{ id, name, count }]
+let current = null; // { id, name, tracks: [{ path, title, artist, duration, missing }] }
 let selectedId = null;
 let loadToken = 0;
 
 // ---------- Left: playlist names ----------
 function renderSide() {
   if (!lists.length) {
-    $('pl-list').replaceChildren(el('div', 'pl-none', 'No playlists yet. Use + to create one, or right click a song > Add to playlist.'));
+    $('pl-list').replaceChildren(
+      el('div', 'pl-none', 'No playlists yet. Use + to create one, or right click a song > Add to playlist.'),
+    );
     return;
   }
   const frag = document.createDocumentFragment();
@@ -31,28 +33,36 @@ function renderSide() {
 function renderMain() {
   const has = !!current;
   const songs = has ? current.tracks : [];
-  const playable = songs.some(t => !t.missing);
+  const playable = songs.some((t) => !t.missing);
   for (const id of ['pl-play', 'pl-shuffle', 'pl-queue']) $(id).disabled = !playable;
   for (const id of ['pl-rename', 'pl-delete']) $(id).disabled = !has;
 
   $('pl-title').textContent = has ? current.name : '';
   const total = songs.reduce((s, t) => s + (t.duration || 0), 0);
-  const missing = songs.filter(t => t.missing).length;
+  const missing = songs.filter((t) => t.missing).length;
   $('pl-sub').textContent = has
     ? `${songs.length} ${songs.length === 1 ? 'song' : 'songs'}${total > 0 ? ', ' + fmt(total) : ''}${missing ? `, ${missing} not found` : ''}`
     : '';
 
   if (!has || !songs.length) {
-    $('pl-songs').replaceChildren(el('div', 'pls-empty', has
-      ? 'This playlist is empty. Right click a song in the player and choose Add to playlist.'
-      : 'Select or create a playlist.'));
+    $('pl-songs').replaceChildren(
+      el(
+        'div',
+        'pls-empty',
+        has
+          ? 'This playlist is empty. Right click a song in the player and choose Add to playlist.'
+          : 'Select or create a playlist.',
+      ),
+    );
     return;
   }
 
   const frag = document.createDocumentFragment();
   songs.forEach((t, i) => {
     const row = el('div', 'pls-row' + (t.missing ? ' missing' : ''));
-    row.title = t.missing ? 'Not found in the current library (outside the source folder or deleted)' : 'Double click to play from here';
+    row.title = t.missing
+      ? 'Not found in the current library (outside the source folder or deleted)'
+      : 'Double click to play from here';
     if (!t.missing) row.ondblclick = () => api.playlistPlay({ id: current.id, start: i, mode: 'play' });
 
     const main = el('div', 'pls-main');
@@ -61,9 +71,17 @@ function renderMain() {
     const remove = el('button', 'pls-remove');
     remove.title = 'Remove from playlist';
     remove.innerHTML = icons.close;
-    remove.onclick = e => { e.stopPropagation(); api.playlistRemoveSong(current.id, i); };
+    remove.onclick = (e) => {
+      e.stopPropagation();
+      api.playlistRemoveSong(current.id, i);
+    };
 
-    row.append(el('div', 'pls-num', i + 1), main, el('div', 'pls-time', t.duration > 0 ? fmt(t.duration) : '--:--'), remove);
+    row.append(
+      el('div', 'pls-num', i + 1),
+      main,
+      el('div', 'pls-time', t.duration > 0 ? fmt(t.duration) : '--:--'),
+      remove,
+    );
     frag.appendChild(row);
   });
   $('pl-songs').replaceChildren(frag);
@@ -72,7 +90,11 @@ function renderMain() {
 // ---------- Data ----------
 async function loadCurrent() {
   const token = ++loadToken;
-  if (!selectedId) { current = null; renderMain(); return; }
+  if (!selectedId) {
+    current = null;
+    renderMain();
+    return;
+  }
   const pl = await api.playlistGet(selectedId);
   if (token !== loadToken) return; // another playlist was selected meanwhile
   current = pl;
@@ -81,7 +103,7 @@ async function loadCurrent() {
 
 async function refresh() {
   lists = await api.playlistsList();
-  if (!lists.some(l => l.id === selectedId)) selectedId = lists.length ? lists[0].id : null;
+  if (!lists.some((l) => l.id === selectedId)) selectedId = lists.length ? lists[0].id : null;
   renderSide();
   await loadCurrent();
 }
@@ -97,7 +119,10 @@ function select(id) {
 $('pl-new').innerHTML = icons.plus;
 $('pl-new').onclick = async () => {
   const id = await api.playlistNew(); // asks for the name
-  if (id) { selectedId = id; await refresh(); }
+  if (id) {
+    selectedId = id;
+    await refresh();
+  }
 };
 $('pl-play').onclick = () => api.playlistPlay({ id: selectedId, mode: 'play' });
 $('pl-shuffle').onclick = () => api.playlistPlay({ id: selectedId, mode: 'shuffle' });
@@ -109,24 +134,45 @@ api.onPlaylists(() => refresh()); // created, renamed, deleted, songs added or r
 keepFocusOffButtons();
 
 function moveSelection(delta) {
-  const i = lists.findIndex(l => l.id === selectedId);
+  const i = lists.findIndex((l) => l.id === selectedId);
   const next = lists[Math.max(0, Math.min(lists.length - 1, i < 0 ? 0 : i + delta))];
   if (next) select(next.id);
 }
 
-document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyN') { $('pl-new').click(); e.preventDefault(); return; }
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyN') {
+    $('pl-new').click();
+    e.preventDefault();
+    return;
+  }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   switch (e.code) {
-    case 'Enter':     if (!e.repeat) $('pl-play').click(); break;
-    case 'KeyS':      if (!e.repeat) $('pl-shuffle').click(); break;
-    case 'KeyQ':      if (!e.repeat) $('pl-queue').click(); break;
-    case 'F2':        $('pl-rename').click(); break;
-    case 'Delete':    if (!e.repeat) $('pl-delete').click(); break;
-    case 'ArrowDown': moveSelection(1); break;
-    case 'ArrowUp':   moveSelection(-1); break;
-    case 'Escape':    api.closeWindow(); break;
-    default: return;
+    case 'Enter':
+      if (!e.repeat) $('pl-play').click();
+      break;
+    case 'KeyS':
+      if (!e.repeat) $('pl-shuffle').click();
+      break;
+    case 'KeyQ':
+      if (!e.repeat) $('pl-queue').click();
+      break;
+    case 'F2':
+      $('pl-rename').click();
+      break;
+    case 'Delete':
+      if (!e.repeat) $('pl-delete').click();
+      break;
+    case 'ArrowDown':
+      moveSelection(1);
+      break;
+    case 'ArrowUp':
+      moveSelection(-1);
+      break;
+    case 'Escape':
+      api.closeWindow();
+      break;
+    default:
+      return;
   }
   e.preventDefault();
 });

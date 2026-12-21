@@ -5,17 +5,18 @@ import { fmt, el, showCover, sideItems, keepFocusOffButtons } from '../util.js';
 import { initAudio, setVolume, resumeAudio, startVisualizer } from './visualizer.js';
 import { icons } from '../icons.js';
 
-const $ = id => document.getElementById(id);
-const clamp01 = n => Math.max(0, Math.min(1, n));
+const $ = (id) => document.getElementById(id);
+const clamp01 = (n) => Math.max(0, Math.min(1, n));
 
 const audio = new Audio();
 audio.crossOrigin = 'anonymous'; // the app serves audio with CORS headers: needed for the analyser
 
-let handlers = {};               // set by initPlayer: onEnded, onPrev, onNext, onShuffle, onLoop, onDuration
-let currentTrack = null, currentPath = null;
-let metaDuration = 0;            // length from the tags
-let loadId = 0;                  // identifies the latest loadTrack call (a newer one cancels the older)
-let dragging = false;            // the seek bar is being dragged
+let handlers = {}; // set by initPlayer: onEnded, onPrev, onNext, onShuffle, onLoop, onDuration
+let currentTrack = null,
+  currentPath = null;
+let metaDuration = 0; // length from the tags
+let loadId = 0; // identifies the latest loadTrack call (a newer one cancels the older)
+let dragging = false; // the seek bar is being dragged
 let modes = { shuffle: false, loop: 'off' };
 
 // Some opus files report no duration to the browser: fall back to the tag value
@@ -34,7 +35,8 @@ function reportPlaying() {
 
 // ---------- Volume (remembered between runs) ----------
 const VOL_KEY = 'kyoku.volume';
-let volume = 1, muted = false; // volume: slider position 0..1
+let volume = 1,
+  muted = false; // volume: slider position 0..1
 
 function applyVolume() {
   const silent = muted || volume === 0;
@@ -45,7 +47,11 @@ function applyVolume() {
   $('mute').title = muted ? 'Unmute (M)' : 'Mute (M)';
   $('vol-pct').textContent = `${Math.round(volume * 100)}%`;
   $('vol-pct').classList.toggle('muted', silent);
-  try { localStorage.setItem(VOL_KEY, JSON.stringify({ volume, muted })); } catch { /* storage unavailable */ }
+  try {
+    localStorage.setItem(VOL_KEY, JSON.stringify({ volume, muted }));
+  } catch {
+    /* storage unavailable */
+  }
   publishStatus(true);
 }
 
@@ -64,46 +70,76 @@ export function changeVolume(delta) {
 }
 
 export function toggleMute() {
-  if (volume === 0) { volume = 0.5; muted = false; } // nothing to unmute at 0: bring the sound back
+  if (volume === 0) {
+    volume = 0.5;
+    muted = false;
+  } // nothing to unmute at 0: bring the sound back
   else muted = !muted;
   applyVolume();
 }
 
 // ---------- Mini-player bridge (the window opened when this window is closed in background mode) ----------
 // While it is open the app asks us to publish what it shows; its commands come back through main.js.
-let miniActive = false, lastStatus = 0;
+let miniActive = false,
+  lastStatus = 0;
 
 function publishTrack() {
   if (!miniActive) return;
   const t = currentTrack;
-  api.miniTrack(t ? { title: t.title, artist: t.artist, album: t.album, genre: t.genre, track: t.track, year: t.year, duration: duration() } : null);
+  api.miniTrack(
+    t
+      ? {
+          title: t.title,
+          artist: t.artist,
+          album: t.album,
+          genre: t.genre,
+          track: t.track,
+          year: t.year,
+          duration: duration(),
+        }
+      : null,
+  );
 }
 
 function publishCover() {
   if (miniActive) api.miniCover(currentPath ? coverUrl(currentPath) : null);
 }
 
-function publishStatus(force = false) { // position updates are limited to 4 per second
+function publishStatus(force = false) {
+  // position updates are limited to 4 per second
   if (!miniActive) return;
   const now = Date.now();
   if (!force && now - lastStatus < 250) return;
   lastStatus = now;
   api.miniStatus({
-    playing: hasTrack() && !audio.paused, time: audio.currentTime || 0, dur: duration(),
-    shuffle: modes.shuffle, loop: modes.loop, volume, muted,
+    playing: hasTrack() && !audio.paused,
+    time: audio.currentTime || 0,
+    dur: duration(),
+    shuffle: modes.shuffle,
+    loop: modes.loop,
+    volume,
+    muted,
   });
 }
 
 export function setMiniActive(on) {
   miniActive = !!on;
-  if (miniActive) { publishTrack(); publishCover(); publishStatus(true); }
+  if (miniActive) {
+    publishTrack();
+    publishCover();
+    publishStatus(true);
+  }
 }
 
 // ---------- Details of the current song ----------
 // The list under the controls. Empty tags are not sent by the app.
 async function showDetails(file, id) {
   let sections = [];
-  try { sections = await api.getDetails(file); } catch { /* the song is shown without details */ }
+  try {
+    sections = await api.getDetails(file);
+  } catch {
+    /* the song is shown without details */
+  }
   if (id !== loadId) return;
   const frag = document.createDocumentFragment();
   for (const s of sections) {
@@ -117,7 +153,8 @@ async function showDetails(file, id) {
   $('details').replaceChildren(frag);
 }
 
-export function toggleDetails() { // accordion, closed by default
+export function toggleDetails() {
+  // accordion, closed by default
   const open = $('details').hidden;
   $('details').hidden = !open;
   $('details-toggle').setAttribute('aria-expanded', String(open));
@@ -173,7 +210,11 @@ export function initPlayer(h) {
   $('details-chevron').innerHTML = icons.chevron;
 
   initAudio(audio);
-  try { ({ volume = 1, muted = false } = JSON.parse(localStorage.getItem(VOL_KEY)) || {}); } catch { /* defaults */ }
+  try {
+    ({ volume = 1, muted = false } = JSON.parse(localStorage.getItem(VOL_KEY)) || {});
+  } catch {
+    /* defaults */
+  }
   applyVolume();
   $('mute').onclick = toggleMute;
   $('vol').oninput = () => {
@@ -203,10 +244,23 @@ export function initPlayer(h) {
     seek.blur();
   });
 
-  audio.onplay = () => { $('toggle').innerHTML = icons.pause; $('toggle').title = 'Pause (Space)'; publishStatus(true); reportPlaying(); };
-  audio.onpause = () => { $('toggle').innerHTML = icons.play; $('toggle').title = 'Play (Space)'; publishStatus(true); reportPlaying(); };
+  audio.onplay = () => {
+    $('toggle').innerHTML = icons.pause;
+    $('toggle').title = 'Pause (Space)';
+    publishStatus(true);
+    reportPlaying();
+  };
+  audio.onpause = () => {
+    $('toggle').innerHTML = icons.play;
+    $('toggle').title = 'Play (Space)';
+    publishStatus(true);
+    reportPlaying();
+  };
   audio.onerror = reportPlaying;
-  audio.onended = () => { reportPlaying(); handlers.onEnded(); };
+  audio.onended = () => {
+    reportPlaying();
+    handlers.onEnded();
+  };
   audio.ondurationchange = audio.onloadedmetadata = () => {
     $('dur').textContent = fmt(duration());
     if (currentTrack) $('meta-side').replaceChildren(...sideItems(currentTrack, duration()));
@@ -246,10 +300,25 @@ export async function loadTrack(track, { startAt = 0, autoplay = true } = {}) {
   showDetails(track.path, id);
 
   audio.src = mediaUrl(track.path);
-  if (startAt) audio.addEventListener('loadedmetadata', () => { audio.currentTime = startAt; }, { once: true });
+  if (startAt)
+    audio.addEventListener(
+      'loadedmetadata',
+      () => {
+        audio.currentTime = startAt;
+      },
+      { once: true },
+    );
   if (autoplay) {
     resumeAudio();
-    try { await audio.play(); } catch { /* interrupted by a newer track */ }
-    try { startVisualizer($('viz')); } catch (e) { console.error(e); }
+    try {
+      await audio.play();
+    } catch {
+      /* interrupted by a newer track */
+    }
+    try {
+      startVisualizer($('viz'));
+    } catch (e) {
+      console.error(e);
+    }
   }
 }

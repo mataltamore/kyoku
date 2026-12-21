@@ -554,7 +554,7 @@ svg {
   height: 14px;
   transition: transform 0.15s;
 }
-#details-toggle[aria-expanded="true"] .chev svg {
+#details-toggle[aria-expanded='true'] .chev svg {
   transform: rotate(180deg);
 }
 #details {
@@ -616,18 +616,18 @@ button svg {
 } /* the mute buttons (player and mini-player) */
 
 /* Range sliders (seek, volume): tall hit area, thin line */
-input[type="range"] {
+input[type='range'] {
   appearance: none;
   background: transparent;
   height: 20px;
   cursor: pointer;
   outline: none;
 }
-input[type="range"]::-webkit-slider-runnable-track {
+input[type='range']::-webkit-slider-runnable-track {
   height: 2px;
   background: var(--line);
 }
-input[type="range"]::-webkit-slider-thumb {
+input[type='range']::-webkit-slider-thumb {
   appearance: none;
   width: 10px;
   height: 10px;
@@ -715,7 +715,7 @@ input[type="range"]::-webkit-slider-thumb {
     gap: 8px;
     align-items: center;
     grid-template-columns: 48px 1fr 36px 36px 36px;
-    grid-template-areas: "cover meta prev play next" "shuf seek seek seek loop";
+    grid-template-areas: 'cover meta prev play next' 'shuf seek seek seek loop';
     padding: 10px var(--pad);
   }
   #player[hidden] {

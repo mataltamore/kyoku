@@ -3,7 +3,8 @@ import { icons } from './icons.js';
 // m:ss
 export function fmt(sec) {
   if (!isFinite(sec) || sec < 0) return '0:00';
-  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  const m = Math.floor(sec / 60),
+    s = Math.floor(sec % 60);
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
@@ -29,16 +30,24 @@ export function showCover(box, url) {
   box.dataset.cover = url || '';
   if (!url) return;
   const img = new Image();
-  img.onload = () => { if (box.dataset.cover === url) box.replaceChildren(img); };
+  img.onload = () => {
+    if (box.dataset.cover === url) box.replaceChildren(img);
+  };
   img.src = url;
 }
 
 // Album, genre, track, time and year of a track as small text blocks, only what is known.
 // Shown at the right of the player header and in the mini-player.
 export function sideItems(t, duration) {
-  return [t.album, t.genre, t.track ? `Track ${t.track}` : '', duration > 0 ? fmt(duration) : '', t.year ? String(t.year) : '']
+  return [
+    t.album,
+    t.genre,
+    t.track ? `Track ${t.track}` : '',
+    duration > 0 ? fmt(duration) : '',
+    t.year ? String(t.year) : '',
+  ]
     .filter(Boolean)
-    .map(text => {
+    .map((text) => {
       const item = el('div', 'm-item', text);
       item.title = text;
       return item;
@@ -48,5 +57,5 @@ export function sideItems(t, duration) {
 // Keeps keyboard focus off buttons so Space / Enter / Delete stay global shortcuts
 export function keepFocusOffButtons() {
   for (const b of document.querySelectorAll('button')) b.tabIndex = -1;
-  document.addEventListener('click', e => e.target.closest('button')?.blur());
+  document.addEventListener('click', (e) => e.target.closest('button')?.blur());
 }

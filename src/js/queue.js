@@ -3,15 +3,21 @@ import { api } from './api.js';
 import { fmt, el } from './util.js';
 import { icons } from './icons.js';
 
-const $ = id => document.getElementById(id);
-const send = cmd => api.queueCommand(cmd);
+const $ = (id) => document.getElementById(id);
+const send = (cmd) => api.queueCommand(cmd);
 
 function render(list) {
   $('qcount').textContent = list.length ? `${list.length} ${list.length === 1 ? 'song' : 'songs'}` : '';
   $('qclear').disabled = !list.length;
 
   if (!list.length) {
-    $('qlist').replaceChildren(el('div', 'q-empty', 'The queue is empty. Right click a song and choose "Add to queue" (or select it and press Q).'));
+    $('qlist').replaceChildren(
+      el(
+        'div',
+        'q-empty',
+        'The queue is empty. Right click a song and choose "Add to queue" (or select it and press Q).',
+      ),
+    );
     return;
   }
 
@@ -28,18 +34,29 @@ function render(list) {
     remove.title = 'Remove from queue';
     remove.tabIndex = -1;
     remove.innerHTML = icons.close;
-    remove.onclick = e => { e.stopPropagation(); send({ type: 'remove', index: i }); };
+    remove.onclick = (e) => {
+      e.stopPropagation();
+      send({ type: 'remove', index: i });
+    };
 
-    row.append(el('div', 'q-num', i + 1), main, el('div', 'q-time', q.duration > 0 ? fmt(q.duration) : '--:--'), remove);
+    row.append(
+      el('div', 'q-num', i + 1),
+      main,
+      el('div', 'q-time', q.duration > 0 ? fmt(q.duration) : '--:--'),
+      remove,
+    );
     frag.appendChild(row);
   });
   $('qlist').replaceChildren(frag);
 }
 
 $('qclear').onclick = () => send({ type: 'clear' });
-document.addEventListener('keydown', e => {
+document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') api.closeWindow();
-  if (e.ctrlKey && e.key === 'Delete') { $('qclear').click(); e.preventDefault(); }
+  if (e.ctrlKey && e.key === 'Delete') {
+    $('qclear').click();
+    e.preventDefault();
+  }
 });
 api.onQueue(render);
 render(await api.queueGet());
