@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Kyoku icon: a vinyl record. #f2cc4b is replaced by the theme color (see scripts/icons.mjs). -->
+  <defs>
+    <!-- the record: near black, a little lighter towards the middle -->
+    <radialGradient id="disc" cx="256" cy="256" r="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0.3" stop-color="#1d1d22" />
+      <stop offset="1" stop-color="#0b0b0d" />
+    </radialGradient>
+    <!-- light caught by the grooves: fades out towards the edge and towards the label -->
+    <radialGradient id="glare" cx="256" cy="256" r="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0.38" stop-color="#fff" stop-opacity="0" />
+      <stop offset="0.55" stop-color="#fff" stop-opacity="0.2" />
+      <stop offset="0.9" stop-color="#fff" stop-opacity="0.07" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </radialGradient>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="4" />
+    </filter>
+    <!-- soft light / shade on the label so the color is not flat -->
+    <linearGradient id="shade" x1="190" y1="170" x2="322" y2="342" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.28" />
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0" />
+      <stop offset="1" stop-color="#000" stop-opacity="0.28" />
+    </linearGradient>
+  </defs>
+
+  <!-- record -->
+  <circle cx="256" cy="256" r="256" fill="url(#disc)" />
+  <circle cx="256" cy="256" r="254" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="3" />
+
+  <!-- grooves: two tracks separated by a smooth gap -->
+  <g fill="none" stroke="#fff" stroke-width="2">
+    <g stroke-opacity="0.07">
+      <circle cx="256" cy="256" r="236" />
+      <circle cx="256" cy="256" r="224" />
+      <circle cx="256" cy="256" r="212" />
+      <circle cx="256" cy="256" r="200" />
+      <circle cx="256" cy="256" r="188" />
+      <circle cx="256" cy="256" r="176" />
+    </g>
+    <circle cx="256" cy="256" r="164" stroke-opacity="0.2" />
+    <g stroke-opacity="0.07">
+      <circle cx="256" cy="256" r="152" />
+      <circle cx="256" cy="256" r="140" />
+      <circle cx="256" cy="256" r="128" />
+    </g>
+  </g>
+
+  <!-- glare: two opposite wedges -->
+  <g fill="url(#glare)" filter="url(#soft)">
+    <path d="M256 256 L 438 94 A 244 244 0 0 1 480 168 Z" transform="rotate(-6 256 256)" />
+    <path d="M256 256 L 74 418 A 244 244 0 0 1 32 344 Z" transform="rotate(-6 256 256)" />
+  </g>
+
+  <!-- label -->
+  <circle cx="256" cy="256" r="108" fill="#f2cc4b" />
+  <circle cx="256" cy="256" r="108" fill="url(#shade)" />
+  <circle cx="256" cy="256" r="88" fill="none" stroke="#000" stroke-opacity="0.22" stroke-width="3" />
+
+  <!-- spindle hole -->
+  <circle cx="256" cy="256" r="17" fill="#0e0e10" />
+  <circle cx="256" cy="256" r="17" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="3" />
+</svg>

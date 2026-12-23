@@ -4,11 +4,12 @@
 //! system: settings, the library scan, tags, playlists on disk, menus, the tray, the helper windows (Playlists, Queue,
 //! metadata editor, name prompt, mini-player) and the media:// and cover:// protocols.
 //!
-//! Files: settings - state - library - tags - playlist_store - protocol - windows - menu - tray
+//! Files: settings - state - library - tags - playlist_store - protocol - windows - menu - tray - app_icon
 //!        - playlists - queue - editor - prompt - mini - power
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod app_icon;
 mod editor;
 mod library;
 mod menu;

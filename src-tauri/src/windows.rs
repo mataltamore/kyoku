@@ -1,6 +1,9 @@
 //! Helpers shared by every window: creation defaults, events to the player window, modal behavior, focus.
 
-use crate::state::{lock, AppState};
+use crate::{
+    app_icon,
+    state::{lock, AppState},
+};
 use serde::Serialize;
 use tauri::{
     window::Color, AppHandle, Emitter, Manager, PhysicalPosition, Runtime, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window, WindowEvent, Wry,
@@ -18,20 +21,27 @@ pub fn emit_player<S: Serialize + Clone>(app: &AppHandle, event: &str, payload: 
     let _ = app.emit_to(PLAYER, event, payload);
 }
 
-/// A window builder with what every window shares: page, title, size, dark background, accent color, no browser shortcuts.
+/// A window builder with what every window shares: page, title, size, dark background, accent color, icon, no browser shortcuts.
 /// The accent is injected before the page runs, so the first paint already has it (see theme.js).
 /// Windows are created hidden: each one shows itself when it is ready.
 pub fn builder<'a>(app: &'a AppHandle, label: &str, page: &str, title: &str, width: f64, height: f64) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
     let state = app.state::<AppState>();
-    let accent = lock(&state.settings).accent();
-    WebviewWindowBuilder::new(app, label, WebviewUrl::App(page.into()))
-        .data_directory(state.webview_dir.clone())
-        .title(title)
-        .inner_size(width, height)
-        .background_color(BACKGROUND)
-        .initialization_script(format!("window.__ACCENT__ = '{accent}';"))
-        .browser_accelerator_keys(false) // F5, Ctrl+F, Ctrl+P... belong to the app
-        .visible(false)
+    let (accent, theme) = {
+        let settings = lock(&state.settings);
+        (settings.accent(), settings.theme_name())
+    };
+    let make = || {
+        WebviewWindowBuilder::new(app, label, WebviewUrl::App(page.into()))
+            .data_directory(state.webview_dir.clone())
+            .title(title)
+            .inner_size(width, height)
+            .background_color(BACKGROUND)
+            .initialization_script(format!("window.__ACCENT__ = '{accent}';"))
+            .browser_accelerator_keys(false) // F5, Ctrl+F, Ctrl+P... belong to the app
+            .visible(false)
+    };
+    // The icon of the selected theme (app_icon.rs); without it the window keeps the icon of the program
+    app_icon::window_icon(theme).and_then(|icon| make().icon(icon).ok()).unwrap_or_else(|| make())
 }
 
 /// Shows a helper window that is already open, or says it is not.

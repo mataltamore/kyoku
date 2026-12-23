@@ -1,9 +1,8 @@
 //! The tray icon (background mode). Right click: a small menu (Show Kyoku, Exit). Clicks do nothing else:
 //! closing the player window opens the mini-player, and the mini-player has a button to bring the player back.
 
-use crate::{mini, state::lock, state::AppState};
+use crate::{app_icon, mini, state::lock, state::AppState};
 use tauri::{
-    image::Image,
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
     AppHandle, Manager,
@@ -26,8 +25,12 @@ pub fn update(app: &AppHandle) {
 
 fn create(app: &AppHandle) -> tauri::Result<()> {
     let menu = Menu::with_items(app, &[&MenuItem::with_id(app, SHOW_ID, "Show Kyoku", true, None::<&str>)?, &MenuItem::with_id(app, EXIT_ID, "Exit", true, None::<&str>)?])?;
-    TrayIconBuilder::with_id(ID)
-        .icon(Image::from_bytes(include_bytes!("../icons/icon.png"))?)
+    let theme = lock(&app.state::<AppState>().settings).theme_name();
+    let mut tray = TrayIconBuilder::with_id(ID); // the icon of the selected theme (app_icon.rs)
+    if let Some(icon) = app_icon::tray_icon(theme) {
+        tray = tray.icon(icon);
+    }
+    tray
         .tooltip("Kyoku")
         .menu(&menu)
         .show_menu_on_left_click(false) // left click does nothing; right click opens the menu

@@ -3,7 +3,7 @@
 //! Menu item ids are "area:action"; the row menu uses "row:..." and the tray menu "tray:...".
 
 use crate::{
-    editor, library, playlists, queue,
+    app_icon, editor, library, playlists, queue,
     settings::THEMES,
     state::{lock, AppState},
     tray, windows,
@@ -200,6 +200,7 @@ fn set_theme(app: &AppHandle, name: &str) {
 fn send_theme(app: &AppHandle) {
     let accent = lock(&app.state::<AppState>().settings).accent();
     let _ = app.emit("theme:changed", Accent { accent });
+    app_icon::apply(app); // the tray and window icons follow the theme too
 }
 
 /// File > Reload player: re-reads settings and playlists, then the library.

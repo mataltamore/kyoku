@@ -62,7 +62,7 @@ Pages are plain files in `src/`: there is no front-end build step. If a changed 
 | **File** menu | Edit metadata, change source, reload player (re-reads settings, playlists and the library), show the settings / playlists files, exit.                                                                                                                         |
 | **View** menu | Queue and Playlists windows, advanced search, background mode, minimize / close window (background mode only), theme, developer tools.                                                                                                                         |
 | Mini-player   | Background mode only: it opens when you close the player window (the player window is hidden while it is open). The open button brings the player window back (the mini-player closes); the close button closes the mini-player and leaves only the tray icon. |
-| Tray          | Right click: **Show Kyoku**, **Exit**. Clicking the icon does nothing else.                                                                                                                                                                                    |
+| Tray          | Right click: **Show Kyoku**, **Exit**. Clicking the icon does nothing else. The icon is a vinyl record whose label follows the theme color.                                                                                                                    |
 
 Every control has a tooltip showing its shortcut.
 
@@ -116,7 +116,8 @@ The volume and the mute state are remembered by the player window itself (web vi
 src-tauri/                 The Rust side
   tauri.conf.json          App id, security policy (CSP), bundle settings
   capabilities/            Window permissions (events only; everything else is an app command)
-  icons/                   App icons (icon.png is also the tray icon; icon.svg is the source)
+  icons/                   App icons: a vinyl record, in the default theme's color (the .exe and installer icon)
+    themes/<name>/         The same icon in each theme's color (icon.svg, 64x64.png, 256x256.png), built into the app
   src/
     main.rs                Start-up, plugins, the list of commands
     settings.rs            settings.json, themes
@@ -128,6 +129,7 @@ src-tauri/                 The Rust side
     windows.rs             Window creation defaults, modal behavior, focus, show/quit helpers
     menu.rs                Menu bar, row context menu, what every menu item does
     tray.rs                Tray icon and its click handling
+    app_icon.rs            Tray and window icons in the selected theme's color
     mini.rs                Mini-player window placement
     prompt.rs  playlists.rs  queue.rs  editor.rs   Name/confirm window, Playlists, Queue, metadata editor
     power.rs               Keep the computer awake while a song plays
@@ -162,7 +164,8 @@ How the pieces fit:
 | Support another audio format | `AUDIO_TYPES` in `library.rs` (lofty reads many formats; add a label in `container_name` in `tags.rs`)     |
 | Make another tag editable    | one line in `FIELDS` in `tags.rs`                                                                          |
 | Show another tag in Details  | one line in `TAG_ROWS` in `tags.rs`                                                                        |
-| Add a theme color            | `THEMES` in `settings.rs`                                                                                  |
+| Add a theme color            | `THEMES` in `settings.rs`, the name in `ICONS` in `app_icon.rs`, then `npm run icons`                      |
+| Change the app icon          | `scripts/icon-template.svg`, then `npm run icons` (rebuilds every icon file, all themes included)          |
 | Change what a list row shows | `renderRow` in `src/js/player/library.js`, plus `--cols` in `css/style.css` and the header in `index.html` |
 | Add a command                | a `#[tauri::command]` function, its name in `generate_handler!` in `main.rs`, one line in `src/js/api.js`  |
 | Add a menu item              | `menu::build` (the item) and `menu::handle` (what it does) in `menu.rs`                                    |
