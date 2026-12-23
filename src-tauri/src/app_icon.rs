@@ -22,7 +22,7 @@ macro_rules! theme_icons {
 }
 
 /// Same names as `THEMES` in settings.rs (a test checks it). Add a theme there, here, then run `npm run icons`.
-static ICONS: [(&str, &[u8], &[u8]); 6] = theme_icons!("blue", "purple", "red", "yellow", "orange", "green");
+static ICONS: [(&str, &[u8], &[u8]); 6] = theme_icons!("green", "blue", "purple", "red", "yellow", "orange");
 
 fn entry(theme: &str) -> &'static (&'static str, &'static [u8], &'static [u8]) {
     let find = |name: &str| ICONS.iter().find(|(n, ..)| *n == name);

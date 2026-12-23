@@ -118,10 +118,20 @@ pub fn end_modal(parent: &WebviewWindow) {
 /// Shows the player window (closing the mini-player) and gives it the focus.
 pub fn show_player(app: &AppHandle) {
     let Some(win) = player(app) else { return };
-    crate::mini::close(app);
     let _ = win.unminimize();
     let _ = win.show();
     let _ = win.set_focus();
+    crate::mini::close(app); // after showing the player: closing the mini-player with the player hidden and silent exits the app
+}
+
+/// Background mode only keeps the app alive for the music: when the mini-player goes away, the player window is
+/// hidden and nothing plays, there is nothing left to come back to, so the app exits.
+pub fn quit_if_idle(app: &AppHandle) {
+    let playing = app.state::<AppState>().playing.load(std::sync::atomic::Ordering::SeqCst);
+    let hidden = player(app).is_some_and(|w| !w.is_visible().unwrap_or(true));
+    if hidden && !playing {
+        quit(app);
+    }
 }
 
 /// The mini-player's open button.

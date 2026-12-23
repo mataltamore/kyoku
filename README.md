@@ -17,7 +17,7 @@ the app's own protocol, so playback needs Windows or macOS).
 - **Queue**: queued songs play before the normal order. Kept in memory only, gone when the app exits.
 - **Playlists**: saved to disk. Create them from the right-click menu or from an advanced search, play them (in order or shuffled) through the queue.
 - **Metadata editor**: edit ten tags and the cover of a song. No external tool needed.
-- **Background mode** (off by default): closing the window keeps the app in the system tray and opens a small always-on-top mini-player in the bottom right corner; its open button brings the player window back.
+- **Background mode** (off by default): closing the window keeps the app in the system tray and opens a small always-on-top mini-player in the bottom right corner; its open button brings the player window back. It only applies while a song plays: closing the player window (or the mini-player) with nothing playing exits the app.
 - **Themes**: six accent colors. **Responsive** layout: a bottom player bar below 768 px, extra genre and year columns above 1200 px.
 
 ## Requirements
@@ -54,15 +54,15 @@ Pages are plain files in `src/`: there is no front-end build step. If a changed 
 
 ## Using the app
 
-| Area          | What it does                                                                                                                                                                                                                                                   |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Song list     | Click to select, double click or `Enter` to play, right click for **Add to queue**, **Add to playlist**, **Edit metadata**.                                                                                                                                    |
-| Search bar    | Filters the list. The sliders button (or **View > Advanced search**) opens the advanced panel: search field, up to three sort levels, **Create playlist** (saves the songs shown, in the shown order), **Reset**.                                              |
-| Player panel  | Cover, title, artist, album / genre / track / time / year, visualizer, seek bar, transport, shuffle, repeat, volume, **Details**.                                                                                                                              |
-| **File** menu | Edit metadata, change source, reload player (re-reads settings, playlists and the library), show the settings / playlists files, exit.                                                                                                                         |
-| **View** menu | Queue and Playlists windows, advanced search, background mode, minimize / close window (background mode only), theme, developer tools.                                                                                                                         |
-| Mini-player   | Background mode only: it opens when you close the player window (the player window is hidden while it is open). The open button brings the player window back (the mini-player closes); the close button closes the mini-player and leaves only the tray icon. |
-| Tray          | Right click: **Show Kyoku**, **Exit**. Clicking the icon does nothing else. The icon is a vinyl record whose label follows the theme color.                                                                                                                    |
+| Area          | What it does                                                                                                                                                                                                                                                                                              |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Song list     | Click to select, double click or `Enter` to play, right click for **Add to queue**, **Add to playlist**, **Edit metadata**.                                                                                                                                                                               |
+| Search bar    | Filters the list. The sliders button (or **View > Advanced search**) opens the advanced panel: search field, up to three sort levels, **Create playlist** (saves the songs shown, in the shown order), **Reset**.                                                                                         |
+| Player panel  | Cover, title, artist, album / genre / track / time / year, visualizer, seek bar, transport, shuffle, repeat, volume, **Details**.                                                                                                                                                                         |
+| **File** menu | Edit metadata, change source, reload player (re-reads settings, playlists and the library), show the settings / playlists files, exit.                                                                                                                                                                    |
+| **View** menu | Queue and Playlists windows, advanced search, background mode, minimize / close window (background mode only), theme, developer tools.                                                                                                                                                                    |
+| Mini-player   | Background mode only: it opens when you close the player window (the player window is hidden while it is open). The open button brings the player window back (the mini-player closes); the close button closes the mini-player and leaves only the tray icon (or exits the app when nothing is playing). |
+| Tray          | Right click: **Show Kyoku**, **Exit**. Clicking the icon does nothing else. The icon is a vinyl record whose label follows the theme color.                                                                                                                                                               |
 
 Every control has a tooltip showing its shortcut.
 
@@ -103,7 +103,7 @@ The JSON files can be edited while the app is off, or followed by **File > Reloa
 | ------------- | --------- | ------------------------------------------------------------------------------------------ |
 | `sourceDir`   | `""`      | The music folder (set with **File > Change source**).                                      |
 | `closeToTray` | `false`   | Background mode: closing the window hides it to the tray. Also in **View**.                |
-| `theme`       | `"green"` | `blue`, `purple`, `red`, `yellow`, `orange` or `green`. Also in **View > Choose a theme**. |
+| `theme`       | `"green"` | `green`, `blue`, `purple`, `red`, `yellow` or `orange`. Also in **View > Choose a theme**. |
 
 `playlists.json`: `{ "playlists": [ { "id": "...", "name": "Road trip", "songs": ["C:\\Music\\a.mp3", "..."] } ] }`.
 A playlist without an `id` gets one when the file is loaded; an unreadable file is copied to `playlists.json.broken` before anything is saved over it.
@@ -117,6 +117,7 @@ src-tauri/                 The Rust side
   tauri.conf.json          App id, security policy (CSP), bundle settings
   capabilities/            Window permissions (events only; everything else is an app command)
   icons/                   App icons: a vinyl record, in the default theme's color (the .exe and installer icon)
+    scripts/               icon-template.svg and icons.mjs (`npm run icons`): rebuilds every icon file
     themes/<name>/         The same icon in each theme's color (icon.svg, 64x64.png, 256x256.png), built into the app
   src/
     main.rs                Start-up, plugins, the list of commands
@@ -159,16 +160,16 @@ How the pieces fit:
 
 ### Common changes
 
-| To...                        | Edit                                                                                                       |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Support another audio format | `AUDIO_TYPES` in `library.rs` (lofty reads many formats; add a label in `container_name` in `tags.rs`)     |
-| Make another tag editable    | one line in `FIELDS` in `tags.rs`                                                                          |
-| Show another tag in Details  | one line in `TAG_ROWS` in `tags.rs`                                                                        |
-| Add a theme color            | `THEMES` in `settings.rs`, the name in `ICONS` in `app_icon.rs`, then `npm run icons`                      |
-| Change the app icon          | `scripts/icon-template.svg`, then `npm run icons` (rebuilds every icon file, all themes included)          |
-| Change what a list row shows | `renderRow` in `src/js/player/library.js`, plus `--cols` in `css/style.css` and the header in `index.html` |
-| Add a command                | a `#[tauri::command]` function, its name in `generate_handler!` in `main.rs`, one line in `src/js/api.js`  |
-| Add a menu item              | `menu::build` (the item) and `menu::handle` (what it does) in `menu.rs`                                    |
+| To...                        | Edit                                                                                                              |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Support another audio format | `AUDIO_TYPES` in `library.rs` (lofty reads many formats; add a label in `container_name` in `tags.rs`)            |
+| Make another tag editable    | one line in `FIELDS` in `tags.rs`                                                                                 |
+| Show another tag in Details  | one line in `TAG_ROWS` in `tags.rs`                                                                               |
+| Add a theme color            | `THEMES` in `settings.rs`, the name in `ICONS` in `app_icon.rs`, then `npm run icons`                             |
+| Change the app icon          | `src-tauri/icons/scripts/icon-template.svg`, then `npm run icons` (rebuilds every icon file, all themes included) |
+| Change what a list row shows | `renderRow` in `src/js/player/library.js`, plus `--cols` in `css/style.css` and the header in `index.html`        |
+| Add a command                | a `#[tauri::command]` function, its name in `generate_handler!` in `main.rs`, one line in `src/js/api.js`         |
+| Add a menu item              | `menu::build` (the item) and `menu::handle` (what it does) in `menu.rs`                                           |
 
 ## Tests
 

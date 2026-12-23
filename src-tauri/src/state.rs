@@ -49,6 +49,8 @@ pub struct AppState {
     pub prompts: Mutex<HashMap<String, PromptSession>>,
     pub editor: Mutex<Option<EditorSession>>,
     pub menu: Mutex<Option<MenuHandles>>,
+    /// True while a song plays (reported by the player window).
+    pub playing: AtomicBool,
     /// Keeps the computer awake while a song plays.
     pub awake: Mutex<Option<keepawake::KeepAwake>>,
     /// A newer library scan cancels an older one.
@@ -73,6 +75,7 @@ impl AppState {
             prompts: Mutex::default(),
             editor: Mutex::default(),
             menu: Mutex::default(),
+            playing: AtomicBool::new(false),
             awake: Mutex::default(),
             scan_id: AtomicU64::new(0),
             prompt_seq: AtomicU64::new(0),

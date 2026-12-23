@@ -42,6 +42,7 @@ pub fn open(app: &AppHandle) {
     win.on_window_event(move |event| {
         if matches!(event, WindowEvent::Destroyed) {
             windows::emit_player(&app_for_events, "mini:active", false); // the player stops publishing
+            windows::quit_if_idle(&app_for_events);
         }
     });
 

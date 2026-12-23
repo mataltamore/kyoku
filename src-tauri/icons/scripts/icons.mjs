@@ -1,4 +1,4 @@
-// Builds every app icon from scripts/icon-template.svg:  npm run icons
+// Builds every app icon from icon-template.svg:  npm run icons
 //
 //  - src-tauri/icons/themes/<theme>/   icon.svg, 64x64.png (tray), 256x256.png (windows): one folder per theme in
 //                                      THEMES (settings.rs). The app embeds these and switches them when the theme changes.
@@ -17,8 +17,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
-const iconsDir = join(root, 'src-tauri', 'icons');
+const iconsDir = resolve(here, '..');
+const root = resolve(iconsDir, '..', '..');
 const tauriCli = createRequire(import.meta.url).resolve('@tauri-apps/cli/tauri.js');
 
 // ---------- themes: read from settings.rs so there is one list only ----------

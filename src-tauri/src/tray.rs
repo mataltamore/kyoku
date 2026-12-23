@@ -1,7 +1,7 @@
 //! The tray icon (background mode). Right click: a small menu (Show Kyoku, Exit). Clicks do nothing else:
 //! closing the player window opens the mini-player, and the mini-player has a button to bring the player back.
 
-use crate::{app_icon, mini, state::lock, state::AppState};
+use crate::{app_icon, state::lock, state::AppState};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,

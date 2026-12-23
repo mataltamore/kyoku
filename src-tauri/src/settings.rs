@@ -3,14 +3,14 @@
 use serde::{Deserialize, Serialize};
 use std::{fs, path::Path};
 
-/// Accent colors for View > Choose a theme (add a color here to add a theme).
+/// Accent colors for View > Choose a theme, in menu order (add a color here to add a theme).
 pub const THEMES: [(&str, &str); 6] = [
+    ("green", "#4cd98a"),
     ("blue", "#3fb0ff"),
     ("purple", "#8b9cff"),
     ("red", "#ff6b6b"),
     ("yellow", "#f2cc4b"),
     ("orange", "#ff9f45"),
-    ("green", "#4cd98a"),
 ];
 
 /// The theme used until another one is chosen (also when settings.json names an unknown theme).

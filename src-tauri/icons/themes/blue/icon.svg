@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Kyoku icon: a vinyl record. #3fb0ff is replaced by the theme color (see scripts/icons.mjs). -->
+  <!-- Kyoku icon: a vinyl record. #3fb0ff is replaced by the theme color (see icons.mjs). -->
   <defs>
     <!-- the record: near black, a little lighter towards the middle -->
     <radialGradient id="disc" cx="256" cy="256" r="256" gradientUnits="userSpaceOnUse">
@@ -24,7 +24,6 @@
     </linearGradient>
   </defs>
 
-  <!-- record -->
   <circle cx="256" cy="256" r="256" fill="url(#disc)" />
   <circle cx="256" cy="256" r="254" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="3" />
 
@@ -52,12 +51,10 @@
     <path d="M256 256 L 74 418 A 244 244 0 0 1 32 344 Z" transform="rotate(-6 256 256)" />
   </g>
 
-  <!-- label -->
   <circle cx="256" cy="256" r="108" fill="#3fb0ff" />
   <circle cx="256" cy="256" r="108" fill="url(#shade)" />
   <circle cx="256" cy="256" r="88" fill="none" stroke="#000" stroke-opacity="0.22" stroke-width="3" />
 
-  <!-- spindle hole -->
   <circle cx="256" cy="256" r="17" fill="#0e0e10" />
   <circle cx="256" cy="256" r="17" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="3" />
 </svg>
