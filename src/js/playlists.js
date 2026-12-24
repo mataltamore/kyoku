@@ -1,7 +1,7 @@
 // Playlists window: playlist names on the left, the songs of the selected playlist on the right.
 // Everything is stored by the app and played by the player window; this page only shows it and sends commands.
-// Songs can be dragged with the mouse to change their order (pointer events: HTML5 drag and drop does not work
-// reliably in the Windows web view).
+// Playlists (left) and songs (right) can be dragged with the mouse to change their order (pointer events: HTML5
+// drag and drop does not work reliably in the Windows web view).
 import { api, coverUrl } from './api.js';
 import { fmt, el, keepFocusOffButtons, showCover, flashButton } from './util.js';
 import { icons } from './icons.js';
@@ -14,6 +14,7 @@ let loadToken = 0;
 
 // ---------- Left: playlist names ----------
 function renderSide() {
+  cancelDrag(); // the rows are about to be replaced
   if (!lists.length) {
     $('pl-list').replaceChildren(
       el('div', 'pl-none', 'No playlists yet. Use + to create one, or right click a song > Add to playlist.'),
@@ -21,13 +22,14 @@ function renderSide() {
     return;
   }
   const frag = document.createDocumentFragment();
-  for (const l of lists) {
+  lists.forEach((l, i) => {
     const row = el('div', 'pl-item' + (l.id === selectedId ? ' selected' : ''));
-    row.title = l.name;
+    row.title = `${l.name}\nDrag to change the order`;
     row.append(el('span', 'pl-name', l.name), el('span', 'pl-count', l.count));
     row.onclick = () => select(l.id);
+    row.onpointerdown = (e) => startDrag(e, row, i, $('pl-list'), dropPlaylist);
     frag.appendChild(row);
-  }
+  });
   $('pl-list').replaceChildren(frag);
 }
 
@@ -67,7 +69,7 @@ function renderMain() {
       ? 'Not found in the current library (outside the source folder or deleted). Drag to change the order'
       : 'Double click to play from here. Drag to change the order';
     if (!t.missing) row.ondblclick = () => api.playlistPlay({ id: current.id, start: i, mode: 'play' });
-    row.onpointerdown = (e) => startDrag(e, row, i);
+    row.onpointerdown = (e) => startDrag(e, row, i, $('pl-songs'), dropSong);
 
     const cover = el('div', 'r-cover pls-cover');
     showCover(cover, t.missing ? '' : coverUrl(t.path));
@@ -96,16 +98,26 @@ function renderMain() {
 }
 
 // ---------- Drag to reorder ----------
-// Press a song and move the mouse: the song follows the pointer, the songs it passes shift out of the way, and
-// releasing drops it at the new position. Escape (or losing the pointer) cancels. A plain click or double click
+// Press a row and move the mouse: the row follows the pointer, the rows it passes shift out of the way, and
+// releasing drops it at the new position (`onDrop(from, to)`). Escape (or losing the pointer) cancels. A plain click or double click
 // never starts a drag: the pointer has to move a few pixels first.
 const DRAG_THRESHOLD = 5; // px
 const EDGE = 44; // px from the top or bottom of the list where it starts to scroll
 let drag = null;
 
-function startDrag(e, row, index) {
-  if (e.button !== 0 || e.target.closest('.pls-remove') || drag || !current) return;
-  drag = { row, from: index, to: index, startX: e.clientX, startY: e.clientY, y: e.clientY, active: false };
+function startDrag(e, row, index, box, onDrop) {
+  if (e.button !== 0 || e.target.closest('.pls-remove') || drag) return;
+  drag = {
+    row,
+    box,
+    onDrop,
+    from: index,
+    to: index,
+    startX: e.clientX,
+    startY: e.clientY,
+    y: e.clientY,
+    active: false,
+  };
   document.addEventListener('pointermove', onDragMove);
   document.addEventListener('pointerup', endDrag);
   document.addEventListener('pointercancel', cancelDrag);
@@ -124,7 +136,7 @@ function onDragMove(e) {
 }
 
 function beginDragging() {
-  const box = $('pl-songs');
+  const box = drag.box;
   const rows = [...box.children];
   drag.active = true;
   drag.rows = rows;
@@ -140,7 +152,7 @@ function beginDragging() {
 
 // Moves the dragged row with the pointer and shifts the rows between its old and its new position
 function positionDrag() {
-  const box = $('pl-songs');
+  const box = drag.box;
   const dy = drag.y - drag.startY + (box.scrollTop - drag.startScroll);
   drag.row.style.transform = `translateY(${dy}px)`;
 
@@ -163,7 +175,7 @@ function positionDrag() {
 // Scrolls the list while the pointer is near its top or bottom edge
 function autoScroll() {
   if (!drag?.active) return;
-  const box = $('pl-songs');
+  const box = drag.box;
   const rect = box.getBoundingClientRect();
   let speed = 0;
   if (drag.y < rect.top + EDGE) speed = -Math.ceil(((rect.top + EDGE - drag.y) / EDGE) * 14);
@@ -191,6 +203,12 @@ function finishDrag() {
   }
   const done = drag;
   drag = null;
+  if (done?.active) {
+    // the click that follows the release must not select or play the row that was just dropped
+    const swallow = (e) => e.stopPropagation();
+    document.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 0);
+  }
   return done;
 }
 
@@ -200,12 +218,23 @@ function cancelDrag() {
 
 function endDrag() {
   const done = finishDrag();
-  if (!done?.active || done.to === done.from || !current) return;
-  // Show the new order at once; the app saves it and tells every window (the list is then reloaded)
-  const [moved] = current.tracks.splice(done.from, 1);
-  current.tracks.splice(done.to, 0, moved);
+  if (done?.active && done.to !== done.from) done.onDrop(done.from, done.to);
+}
+
+// Both show the new order at once; the app saves it and tells every window (the lists are then reloaded)
+function dropSong(from, to) {
+  if (!current) return;
+  const [moved] = current.tracks.splice(from, 1);
+  current.tracks.splice(to, 0, moved);
   renderMain();
-  api.playlistMoveSong(current.id, done.from, done.to);
+  api.playlistMoveSong(current.id, from, to);
+}
+
+function dropPlaylist(from, to) {
+  const [moved] = lists.splice(from, 1);
+  lists.splice(to, 0, moved);
+  renderSide();
+  api.playlistMove(from, to);
 }
 
 // ---------- Data ----------

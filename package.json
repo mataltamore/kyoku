@@ -2,7 +2,7 @@
   "name": "kyoku",
   "version": "2.0.0",
   "private": true,
-  "description": "Minimal desktop music player for .opus and .mp3 libraries (Tauri 2)",
+  "description": "Minimal desktop music player for local music libraries (Tauri 2)",
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",

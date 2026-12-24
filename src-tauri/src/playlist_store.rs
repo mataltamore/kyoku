@@ -150,6 +150,18 @@ impl PlaylistStore {
         removed
     }
 
+    /// Moves the playlist at `from` so that it ends up at position `to` in the list.
+    pub fn move_playlist(&mut self, from: usize, to: usize) -> bool {
+        let len = self.items.len();
+        if from >= len || to >= len || from == to {
+            return false;
+        }
+        let playlist = self.items.remove(from);
+        self.items.insert(to, playlist);
+        self.save();
+        true
+    }
+
     /// A song is only added once per playlist. Returns how many were added.
     pub fn add_songs(&mut self, id: &str, paths: &[String]) -> usize {
         let Some(playlist) = self.get_mut(id) else { return 0 };
@@ -248,6 +260,24 @@ mod tests {
         assert!(!store.move_song(&id, 0, 4));
         assert!(!store.move_song("nope", 0, 1));
         assert_eq!(PlaylistStore::new(file).get(&id).unwrap().songs, ["d", "b", "c", "a"]); // saved
+    }
+
+    #[test]
+    fn playlists_can_be_moved() {
+        let file = temp_file("move-lists");
+        let mut store = PlaylistStore::new(file.clone());
+        for name in ["A", "B", "C"] {
+            store.create(name, vec![]);
+        }
+        let names = |s: &PlaylistStore| s.list().into_iter().map(|p| p.name).collect::<Vec<_>>();
+        assert!(store.move_playlist(2, 0));
+        assert_eq!(names(&store), ["C", "A", "B"]);
+        assert!(store.move_playlist(0, 1));
+        assert_eq!(names(&store), ["A", "C", "B"]);
+        assert!(!store.move_playlist(1, 1));
+        assert!(!store.move_playlist(3, 0));
+        assert!(!store.move_playlist(0, 3));
+        assert_eq!(names(&PlaylistStore::new(file)), ["A", "C", "B"]); // saved
     }
 
     #[test]

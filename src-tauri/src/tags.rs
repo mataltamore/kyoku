@@ -1,4 +1,4 @@
-//! Reading and writing tags and the cover image of .mp3 / .opus files (lofty, pure Rust, no ffmpeg).
+//! Reading and writing tags and the cover image of audio files (.mp3, .opus, .flac, .ogg, .wav, .m4a, .aac) (lofty, pure Rust, no ffmpeg).
 //! To make another tag editable, add one line to `FIELDS`. To show another tag in Details, add one line to `TAG_ROWS`.
 //! Writing edits a copy of the file and then replaces the original, so a failure never leaves a half-written song.
 
@@ -218,6 +218,11 @@ fn container_name(kind: FileType) -> String {
     match kind {
         FileType::Mpeg => "MPEG / MP3".into(),
         FileType::Opus => "Ogg / Opus".into(),
+        FileType::Vorbis => "Ogg / Vorbis".into(),
+        FileType::Flac => "FLAC".into(),
+        FileType::Wav => "WAV".into(),
+        FileType::Mp4 => "MPEG-4 audio".into(),
+        FileType::Aac => "AAC".into(),
         other => format!("{other:?}"),
     }
 }
@@ -228,6 +233,8 @@ fn tag_type_name(kind: TagType) -> String {
         TagType::Id3v1 => "ID3v1".into(),
         TagType::VorbisComments => "Vorbis comments".into(),
         TagType::Ape => "APE".into(),
+        TagType::Mp4Ilst => "MP4 (iTunes)".into(),
+        TagType::RiffInfo => "RIFF INFO".into(),
         other => format!("{other:?}"),
     }
 }

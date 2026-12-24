@@ -1,17 +1,17 @@
 # Kyoku
 
-A minimal, dark desktop music player for your own music files. Point it at a folder and it plays every `.mp3` and `.opus` song it finds there.
+A minimal, dark desktop music player for your own music files, inspired by [foobar2000](https://www.foobar2000.org). Point it at a folder and it plays every song it finds there: `.mp3`, `.opus`, `.flac`, `.ogg`, `.wav`, `.m4a` and `.aac`.
 
 Built with [Tauri 2](https://tauri.app) (Rust and plain HTML/CSS/JS).
 
 ## Features
 
-- **Your music folder**: pick one folder and Kyoku scans it and all its subfolders. Each song shows title, artist, album, genre, track, year, time and cover.
+- **Your music folder**: pick one folder and Kyoku scans it and all its subfolders for `.mp3`, `.opus`, `.flac`, `.ogg`, `.wav`, `.m4a` and `.aac` files. Each song shows title, artist, album, genre, track, year, time and cover.
 - **Search and sort**: search by title, artist, album, genre or year, and click a column header to sort. The advanced search combines a search field with up to three sort levels.
 - **Playback**: seek, volume and mute, shuffle, repeat (all or one), a spectrum visualizer and a details panel with every tag of the song. The computer stays awake while a song plays.
 - **Queue**: line up songs to play next. Queued songs play before the normal order.
-- **Playlists**: create playlists from the right-click menu or from an advanced search, and play them in order or shuffled. Drag a song with the mouse inside the playlist window to change its order.
-- **Metadata editor**: edit tags and the cover of a song without any other tool.
+- **Playlists**: create playlists from the right-click menu or from an advanced search, and play them in order or shuffled. In the playlist window, drag a playlist in the left list, or a song inside a playlist, with the mouse to change its order.
+- **Metadata editor**: edit tags and the cover of a song without any other tool (all supported formats).
 - **Background mode** (optional): closing the window keeps Kyoku in the system tray and opens a small always-on-top mini-player.
 - **Themes and layout**: six accent colors, and a layout that adapts to the window size.
 - **Keyboard shortcuts**: every button has a tooltip that shows its shortcut.
@@ -37,16 +37,14 @@ What you need:
 - [Node.js](https://nodejs.org) (any current version), only to run the Tauri command line tool.
 - Optional: `ffmpeg` on the `PATH`, only for the tag tests that create sample songs.
 
-Then:
+Then the quickest way is one of the two scripts made for users. Each one installs the dependencies, tidies the files with Prettier and then runs or builds the app:
 
-```
-npm install
-npm run dev
-```
+- `npm run user`: starts Kyoku straight from the source.
+- `npm run user:app`: builds `src-tauri/target/release/kyoku.exe`, a single file you can copy anywhere.
 
-The first build compiles the Rust dependencies and takes a few minutes; later starts are quick.
+The first build compiles the Rust dependencies and takes a few minutes; later ones are quick.
 
-Other commands:
+For development, `npm install` once and then `npm run dev` starts the app from source. The other commands:
 
 - `npm run build:exe`: builds `src-tauri/target/release/kyoku.exe`, a single file you can copy anywhere.
 - `npm run build`: the same plus an installer in `src-tauri/target/release/bundle/nsis/`.

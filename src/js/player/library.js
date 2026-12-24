@@ -147,7 +147,7 @@ function emptyMessage() {
   if (tracks.length)
     return `Nothing found for "${filter.query.trim()}" in ${filter.scope === 'all' ? 'any field' : filter.scope}.`;
   return scanDir
-    ? 'No .opus or .mp3 files found in this folder.'
+    ? 'No supported audio files (mp3, opus, flac, ogg, wav, m4a, aac) found in this folder.'
     : 'Start by choosing your music folder: File > Change source.';
 }
 

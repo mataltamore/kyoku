@@ -48,7 +48,6 @@
   gap: 8px;
   padding: 10px var(--pad);
   border-bottom: 1px solid var(--line);
-  cursor: default;
   user-select: none;
   transition: background 0.12s;
 }
@@ -127,7 +126,8 @@
   user-select: none;
   transition: background 0.12s;
 }
-.pls-row {
+.pls-row,
+.pl-item {
   cursor: grab;
   position: relative;
 }
@@ -135,10 +135,12 @@
   background: var(--hover);
 }
 /* Reordering: the dragged song floats above the others, which slide out of its way */
-.pls-row.shifting {
+.pls-row.shifting,
+.pl-item.shifting {
   transition: transform 0.14s ease;
 }
-.pls-row.dragging {
+.pls-row.dragging,
+.pl-item.dragging {
   z-index: 2;
   background: var(--active);
   box-shadow:

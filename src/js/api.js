@@ -84,6 +84,7 @@ export const api = {
   playlistRename: (id) => invoke('playlist_rename', { id }),
   playlistDelete: (id) => invoke('playlist_delete', { id }),
   playlistRemoveSong: (id, index) => invoke('playlist_remove_song', { id, index }),
+  playlistMove: (from, to) => invoke('playlist_move', { from, to }),
   playlistMoveSong: (id, from, to) => invoke('playlist_move_song', { id, from, to }),
   playlistPlay: (command) => invoke('playlist_play', { command }),
   onPlaylists: on('playlists:changed'),

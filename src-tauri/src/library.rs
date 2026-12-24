@@ -16,7 +16,17 @@ use tokio::sync::oneshot;
 use walkdir::WalkDir;
 
 /// Supported formats: extension -> mime type. Add a format here (and see `tags.rs` if its tags should be editable).
-const AUDIO_TYPES: [(&str, &str); 2] = [("opus", "audio/ogg"), ("mp3", "audio/mpeg")];
+/// All of them play in the system web view (WebView2) and are read by lofty.
+const AUDIO_TYPES: [(&str, &str); 8] = [
+    ("opus", "audio/ogg"),
+    ("mp3", "audio/mpeg"),
+    ("flac", "audio/flac"),
+    ("ogg", "audio/ogg"),
+    ("oga", "audio/ogg"),
+    ("wav", "audio/wav"),
+    ("m4a", "audio/mp4"),
+    ("aac", "audio/aac"),
+];
 
 /// Songs are sent to the window in batches of this size.
 const BATCH: usize = 24;
@@ -166,7 +176,10 @@ mod tests {
     fn only_supported_extensions_are_audio() {
         assert_eq!(audio_mime(Path::new("a/b.MP3")), Some("audio/mpeg"));
         assert_eq!(audio_mime(Path::new("a/b.opus")), Some("audio/ogg"));
-        assert_eq!(audio_mime(Path::new("a/b.flac")), None);
+        assert_eq!(audio_mime(Path::new("a/b.flac")), Some("audio/flac"));
+        assert_eq!(audio_mime(Path::new("a/b.M4A")), Some("audio/mp4"));
+        assert_eq!(audio_mime(Path::new("a/b.wma")), None);
+        assert_eq!(audio_mime(Path::new("a/b.txt")), None);
         assert_eq!(audio_mime(Path::new("a/b")), None);
     }
 

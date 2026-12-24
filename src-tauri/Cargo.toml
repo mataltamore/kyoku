@@ -1,7 +1,7 @@
 [package]
 name = "kyoku"
 version = "2.0.0"
-description = "Minimal desktop music player for .opus and .mp3 libraries"
+description = "Minimal desktop music player for local music libraries"
 edition = "2021"
 rust-version = "1.82"
 
