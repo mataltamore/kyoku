@@ -25,7 +25,7 @@ pub struct Settings {
     pub close_to_tray: bool,
     /// One of the names in `THEMES`.
     pub theme: String,
-    /// Technical > Enable metadata editing: shows the Edit metadata entries (menu and right click). Off by default.
+    /// File > Technical > Enable metadata editing: shows the Edit metadata entries (menu and right click). Off by default.
     pub metadata_editing: bool,
 }
 

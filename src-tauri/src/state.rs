@@ -42,7 +42,7 @@ pub struct AppState {
     pub track_cache: Mutex<HashMap<PathBuf, Track>>,
     /// Mirror of the player window's queue (View menu label, Queue window).
     pub queue: Mutex<Vec<QueueItem>>,
-    /// The selected song; drives Technical > Edit metadata.
+    /// The selected song; drives File > Technical > Edit metadata.
     pub selected: Mutex<Option<PathBuf>>,
     /// The song the row context menu was opened for.
     pub row_menu_target: Mutex<Option<PathBuf>>,

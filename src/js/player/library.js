@@ -221,7 +221,7 @@ export function scrollToSelected() {
 export function select(i) {
   if (!tracks[i]) return;
   selected = i;
-  api.setSelection(tracks[i].path); // enables Technical > Edit metadata
+  api.setSelection(tracks[i].path); // enables File > Technical > Edit metadata
   paint();
   scrollToSelected();
 }

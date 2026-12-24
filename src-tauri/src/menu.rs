@@ -54,7 +54,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         (settings.close_to_tray, settings.theme_name(), settings.metadata_editing)
     };
 
-    // Technical > Edit metadata: only in the menu while metadata editing is switched on, enabled only while a row is selected
+    // File > Technical > Edit metadata: only in the menu while metadata editing is switched on, enabled only while a row is selected
     let edit = item(app, EDIT_ID, "Edit metadata", Some("CmdOrCtrl+E"))?;
     edit.set_enabled(lock(&state.selected).is_some())?;
     let metadata_check = CheckMenuItem::with_id(app, "tech:metadata", "Enable metadata editing", true, editing, None::<&str>)?;
@@ -80,9 +80,22 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     }
     let theme_menu = theme_menu.build()?;
 
+    let mut technical = SubmenuBuilder::new(app, "Technical")
+        .item(&item(app, "tech:settings", "Show settings file", None)?)
+        .item(&item(app, "tech:playlists", "Show playlists file", None)?)
+        .item(&item(app, "tech:devtools", "Toggle developer tools", None)?)
+        .separator()
+        .item(&metadata_check);
+    if editing {
+        technical = technical.item(&edit);
+    }
+    let technical = technical.build()?;
+
     let file = SubmenuBuilder::new(app, "File")
         .item(&item(app, "file:source", "Change source", Some("CmdOrCtrl+O"))?)
         .item(&item(app, "file:reload", "Reload player", Some("CmdOrCtrl+R"))?)
+        .separator()
+        .item(&technical)
         .separator()
         .item(&item(app, "file:exit", "Exit", Some("CmdOrCtrl+Q"))?)
         .build()?;
@@ -97,91 +110,9 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .separator()
         .item(&theme_menu)
         .build()?;
-    let mut technical = SubmenuBuilder::new(app, "Technical")
-        .item(&item(app, "tech:settings", "Show settings file", None)?)
-        .item(&item(app, "tech:playlists", "Show playlists file", None)?)
-        .item(&item(app, "tech:devtools", "Toggle developer tools", None)?)
-        .separator()
-        .item(&metadata_check);
-    if editing {
-        technical = technical.item(&edit);
-    }
-    let technical = technical.build()?;
 
     *lock(&state.menu) = Some(MenuHandles { edit, technical: technical.clone(), metadata_check, queue, playlists, background: background_item, minimize, close, themes });
-    MenuBuilder::new(app).item(&file).item(&view).item(&technical).build()
-}
-
-// ---------- No empty column at the left of the menu items (Windows) ----------
-// Windows reserves a column for check marks and icons in every menu. A menu without any check item does not need it:
-// MNS_NOCHECK removes it. Menus that do have check items (Technical, the theme list) are left alone. Best effort: a failure
-// only leaves the column in place.
-
-#[cfg(windows)]
-mod gutter {
-    use std::ffi::c_void;
-
-    #[repr(C)]
-    struct MenuInfo {
-        size: u32,
-        mask: u32,
-        style: u32,
-        max_height: u32,
-        background: *mut c_void,
-        help_id: u32,
-        data: usize,
-    }
-
-    const MIM_STYLE: u32 = 0x0000_0010;
-    const MNS_NOCHECK: u32 = 0x8000_0000;
-
-    #[link(name = "user32")]
-    extern "system" {
-        fn GetMenu(window: isize) -> isize;
-        fn GetSubMenu(menu: isize, position: i32) -> isize;
-        fn SetMenuInfo(menu: isize, info: *const MenuInfo) -> i32;
-    }
-
-    /// `menu` is a native menu handle (HMENU).
-    pub fn remove(menu: isize) {
-        if menu == 0 {
-            return;
-        }
-        let info = MenuInfo { size: std::mem::size_of::<MenuInfo>() as u32, mask: MIM_STYLE, style: MNS_NOCHECK, max_height: 0, background: std::ptr::null_mut(), help_id: 0, data: 0 };
-        // SAFETY: `menu` comes from the window's own menu bar / from tauri's menu objects and `info` is a valid MENUINFO.
-        unsafe { SetMenuInfo(menu, &info) };
-    }
-
-    /// The first `count` drop-downs of the window's menu bar (File and View: no check items of their own;
-    /// Technical has one, so it keeps its column).
-    pub fn remove_in_menu_bar(window: isize, count: i32) {
-        // SAFETY: plain Win32 queries on the window handle of an existing window.
-        unsafe {
-            let bar = GetMenu(window);
-            if bar == 0 {
-                return;
-            }
-            for position in 0..count {
-                let drop_down = GetSubMenu(bar, position);
-                if drop_down == 0 {
-                    break;
-                }
-                remove(drop_down);
-            }
-        }
-    }
-}
-
-/// Call once after the window with the menu bar exists.
-pub fn remove_check_gutter(window: &WebviewWindow) {
-    #[cfg(windows)]
-    {
-        if let Ok(hwnd) = window.hwnd() {
-            gutter::remove_in_menu_bar(hwnd.0 as isize, 2); // File, View
-        }
-    }
-    #[cfg(not(windows))]
-    let _ = window;
+    MenuBuilder::new(app).item(&file).item(&view).build()
 }
 
 // ---------- Keeping labels and states current ----------
@@ -228,7 +159,7 @@ fn refresh_settings(app: &AppHandle) {
 
 // ---------- Commands from the player window ----------
 
-/// The selected song drives Technical > Edit metadata.
+/// The selected song drives File > Technical > Edit metadata.
 #[tauri::command]
 pub fn set_selection(app: AppHandle, file: Option<String>) {
     let state = app.state::<AppState>();
@@ -270,15 +201,6 @@ pub fn show_row_menu(app: AppHandle, window: WebviewWindow, file: String) -> tau
         menu = menu.item(&item(&app, "row:edit", "Edit metadata", Some("CmdOrCtrl+E"))?);
     }
     let menu = menu.build()?;
-    #[cfg(windows)]
-    {
-        if let Ok(handle) = menu.hpopupmenu() {
-            gutter::remove(handle);
-        }
-        if let Ok(handle) = playlist_menu.hpopupmenu() {
-            gutter::remove(handle);
-        }
-    }
     menu.popup(window.as_ref().window())
 }
 
