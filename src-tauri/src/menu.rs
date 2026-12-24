@@ -11,7 +11,7 @@ use crate::{
 use serde::Serialize;
 use std::path::Path;
 use tauri::{
-    menu::{CheckMenuItem, ContextMenu, Menu, MenuBuilder, MenuItem, MenuItemBuilder, SubmenuBuilder},
+    menu::{CheckMenuItem, ContextMenu, Menu, MenuBuilder, MenuItem, MenuItemBuilder, Submenu, SubmenuBuilder},
     AppHandle, Emitter, Manager, WebviewWindow, Wry,
 };
 use tauri_plugin_opener::OpenerExt;
@@ -21,6 +21,8 @@ type Item = MenuItem<Wry>;
 #[derive(Clone)]
 pub struct MenuHandles {
     edit: Item,
+    technical: Submenu<Wry>,
+    metadata_check: CheckMenuItem<Wry>,
     queue: Item,
     playlists: Item,
     background: Item,
@@ -37,6 +39,8 @@ fn item(app: &AppHandle, id: &str, text: &str, accelerator: Option<&str>) -> tau
     builder.build(app)
 }
 
+const EDIT_ID: &str = "tech:edit";
+
 fn background_text(on: bool) -> String {
     // A plain item showing the state: a checkbox would add a check column to every item of the menu
     format!("Keep running in background (tray): {}", if on { "On" } else { "Off" })
@@ -45,13 +49,15 @@ fn background_text(on: bool) -> String {
 /// Builds the menu bar and remembers the items that change later.
 pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let state = app.state::<AppState>();
-    let (background, theme) = {
+    let (background, theme, editing) = {
         let settings = lock(&state.settings);
-        (settings.close_to_tray, settings.theme_name())
+        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing)
     };
 
-    let edit = item(app, "file:edit", "Edit metadata", Some("CmdOrCtrl+E"))?;
-    edit.set_enabled(lock(&state.selected).is_some())?; // always visible, enabled only while a row is selected
+    // Technical > Edit metadata: only in the menu while metadata editing is switched on, enabled only while a row is selected
+    let edit = item(app, EDIT_ID, "Edit metadata", Some("CmdOrCtrl+E"))?;
+    edit.set_enabled(lock(&state.selected).is_some())?;
+    let metadata_check = CheckMenuItem::with_id(app, "tech:metadata", "Enable metadata editing", true, editing, None::<&str>)?;
     let queue = item(app, "view:queue", &format!("Queue ({})", lock(&state.queue).len()), Some("CmdOrCtrl+Shift+Q"))?;
     let playlists = item(app, "view:playlists", &format!("Playlists ({})", lock(&state.playlists).len()), Some("CmdOrCtrl+Shift+P"))?;
     let background_item = item(app, "view:background", &background_text(background), None)?;
@@ -75,13 +81,8 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let theme_menu = theme_menu.build()?;
 
     let file = SubmenuBuilder::new(app, "File")
-        .item(&edit)
-        .separator()
         .item(&item(app, "file:source", "Change source", Some("CmdOrCtrl+O"))?)
         .item(&item(app, "file:reload", "Reload player", Some("CmdOrCtrl+R"))?)
-        .separator()
-        .item(&item(app, "file:settings", "Show settings file", None)?)
-        .item(&item(app, "file:playlists", "Show playlists file", None)?)
         .separator()
         .item(&item(app, "file:exit", "Exit", Some("CmdOrCtrl+Q"))?)
         .build()?;
@@ -95,12 +96,92 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .item(&close)
         .separator()
         .item(&theme_menu)
-        .separator()
-        .item(&item(app, "view:devtools", "Toggle developer tools", None)?)
         .build()?;
+    let mut technical = SubmenuBuilder::new(app, "Technical")
+        .item(&item(app, "tech:settings", "Show settings file", None)?)
+        .item(&item(app, "tech:playlists", "Show playlists file", None)?)
+        .item(&item(app, "tech:devtools", "Toggle developer tools", None)?)
+        .separator()
+        .item(&metadata_check);
+    if editing {
+        technical = technical.item(&edit);
+    }
+    let technical = technical.build()?;
 
-    *lock(&state.menu) = Some(MenuHandles { edit, queue, playlists, background: background_item, minimize, close, themes });
-    MenuBuilder::new(app).item(&file).item(&view).build()
+    *lock(&state.menu) = Some(MenuHandles { edit, technical: technical.clone(), metadata_check, queue, playlists, background: background_item, minimize, close, themes });
+    MenuBuilder::new(app).item(&file).item(&view).item(&technical).build()
+}
+
+// ---------- No empty column at the left of the menu items (Windows) ----------
+// Windows reserves a column for check marks and icons in every menu. A menu without any check item does not need it:
+// MNS_NOCHECK removes it. Menus that do have check items (Technical, the theme list) are left alone. Best effort: a failure
+// only leaves the column in place.
+
+#[cfg(windows)]
+mod gutter {
+    use std::ffi::c_void;
+
+    #[repr(C)]
+    struct MenuInfo {
+        size: u32,
+        mask: u32,
+        style: u32,
+        max_height: u32,
+        background: *mut c_void,
+        help_id: u32,
+        data: usize,
+    }
+
+    const MIM_STYLE: u32 = 0x0000_0010;
+    const MNS_NOCHECK: u32 = 0x8000_0000;
+
+    #[link(name = "user32")]
+    extern "system" {
+        fn GetMenu(window: isize) -> isize;
+        fn GetSubMenu(menu: isize, position: i32) -> isize;
+        fn SetMenuInfo(menu: isize, info: *const MenuInfo) -> i32;
+    }
+
+    /// `menu` is a native menu handle (HMENU).
+    pub fn remove(menu: isize) {
+        if menu == 0 {
+            return;
+        }
+        let info = MenuInfo { size: std::mem::size_of::<MenuInfo>() as u32, mask: MIM_STYLE, style: MNS_NOCHECK, max_height: 0, background: std::ptr::null_mut(), help_id: 0, data: 0 };
+        // SAFETY: `menu` comes from the window's own menu bar / from tauri's menu objects and `info` is a valid MENUINFO.
+        unsafe { SetMenuInfo(menu, &info) };
+    }
+
+    /// The first `count` drop-downs of the window's menu bar (File and View: no check items of their own;
+    /// Technical has one, so it keeps its column).
+    pub fn remove_in_menu_bar(window: isize, count: i32) {
+        // SAFETY: plain Win32 queries on the window handle of an existing window.
+        unsafe {
+            let bar = GetMenu(window);
+            if bar == 0 {
+                return;
+            }
+            for position in 0..count {
+                let drop_down = GetSubMenu(bar, position);
+                if drop_down == 0 {
+                    break;
+                }
+                remove(drop_down);
+            }
+        }
+    }
+}
+
+/// Call once after the window with the menu bar exists.
+pub fn remove_check_gutter(window: &WebviewWindow) {
+    #[cfg(windows)]
+    {
+        if let Ok(hwnd) = window.hwnd() {
+            gutter::remove_in_menu_bar(hwnd.0 as isize, 2); // File, View
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = window;
 }
 
 // ---------- Keeping labels and states current ----------
@@ -121,14 +202,21 @@ pub fn refresh_counts(app: &AppHandle) {
     }
 }
 
-/// Background mode item, Minimize / Close window, theme check marks.
+/// Background mode item, Minimize / Close window, theme check marks, metadata editing switch.
 fn refresh_settings(app: &AppHandle) {
     let state = app.state::<AppState>();
-    let (background, theme) = {
+    let (background, theme, editing) = {
         let settings = lock(&state.settings);
-        (settings.close_to_tray, settings.theme_name())
+        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing)
     };
     if let Some(handles) = handles(app) {
+        let _ = handles.metadata_check.set_checked(editing);
+        let present = handles.technical.items().map_or(false, |items| items.iter().any(|i| i.id() == EDIT_ID));
+        if editing && !present {
+            let _ = handles.technical.append(&handles.edit);
+        } else if !editing && present {
+            let _ = handles.technical.remove(&handles.edit);
+        }
         let _ = handles.background.set_text(background_text(background));
         let _ = handles.minimize.set_enabled(background);
         let _ = handles.close.set_enabled(background);
@@ -140,7 +228,7 @@ fn refresh_settings(app: &AppHandle) {
 
 // ---------- Commands from the player window ----------
 
-/// The selected song drives File > Edit metadata.
+/// The selected song drives Technical > Edit metadata.
 #[tauri::command]
 pub fn set_selection(app: AppHandle, file: Option<String>) {
     let state = app.state::<AppState>();
@@ -177,8 +265,20 @@ pub fn show_row_menu(app: AppHandle, window: WebviewWindow, file: String) -> tau
         playlist_menu = playlist_menu.separator();
     }
     let playlist_menu = playlist_menu.item(&item(&app, "row:newlist", "New playlist...", None)?).build()?;
-    let edit = item(&app, "row:edit", "Edit metadata", Some("CmdOrCtrl+E"))?;
-    let menu = MenuBuilder::new(&app).item(&queue).item(&playlist_menu).item(&edit).build()?;
+    let mut menu = MenuBuilder::new(&app).item(&queue).item(&playlist_menu);
+    if lock(&state.settings).metadata_editing {
+        menu = menu.item(&item(&app, "row:edit", "Edit metadata", Some("CmdOrCtrl+E"))?);
+    }
+    let menu = menu.build()?;
+    #[cfg(windows)]
+    {
+        if let Ok(handle) = menu.hpopupmenu() {
+            gutter::remove(handle);
+        }
+        if let Ok(handle) = playlist_menu.hpopupmenu() {
+            gutter::remove(handle);
+        }
+    }
     menu.popup(window.as_ref().window())
 }
 
@@ -227,6 +327,20 @@ fn toggle_background(app: &AppHandle) {
     refresh_settings(app);
 }
 
+fn editing_on(app: &AppHandle) -> bool {
+    lock(&app.state::<AppState>().settings).metadata_editing
+}
+
+fn toggle_metadata_editing(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    {
+        let mut settings = lock(&state.settings);
+        settings.metadata_editing = !settings.metadata_editing;
+    }
+    state.save_settings();
+    refresh_settings(app);
+}
+
 fn reveal(app: &AppHandle, path: &Path) {
     let _ = app.opener().reveal_item_in_dir(path);
 }
@@ -253,15 +367,16 @@ async fn handle(app: &AppHandle, id: &str) {
     let row_target = lock(&state.row_menu_target).clone().map(|p| p.to_string_lossy().into_owned());
 
     match id {
-        "file:edit" => {
-            if let Some(file) = selected {
+        EDIT_ID => {
+            if let (Some(file), true) = (selected, editing_on(app)) {
                 editor::open_window(app, &file.to_string_lossy());
             }
         }
+        "tech:metadata" => toggle_metadata_editing(app),
         "file:source" => library::change_source(app.clone()).await,
         "file:reload" => reload_player(app),
-        "file:settings" => reveal(app, &state.settings_path()),
-        "file:playlists" => {
+        "tech:settings" => reveal(app, &state.settings_path()),
+        "tech:playlists" => {
             if !state.playlists_path().exists() {
                 lock(&state.playlists).save();
             }
@@ -282,7 +397,7 @@ async fn handle(app: &AppHandle, id: &str) {
                 let _ = win.close();
             }
         }
-        "view:devtools" => toggle_devtools(app),
+        "tech:devtools" => toggle_devtools(app),
         tray::SHOW_ID => windows::show_player(app),
         "row:queue" => {
             if let Some(path) = row_target {
@@ -290,7 +405,7 @@ async fn handle(app: &AppHandle, id: &str) {
             }
         }
         "row:edit" => {
-            if let Some(path) = row_target {
+            if let (Some(path), true) = (row_target, editing_on(app)) {
                 editor::open_window(app, &path);
             }
         }

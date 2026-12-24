@@ -1,4 +1,4 @@
-//! settings.json: the music folder, background mode and theme. Editable by hand while the app is off.
+//! settings.json: the music folder, background mode, theme and the metadata editing switch. Editable by hand while the app is off.
 
 use serde::{Deserialize, Serialize};
 use std::{fs, path::Path};
@@ -25,11 +25,13 @@ pub struct Settings {
     pub close_to_tray: bool,
     /// One of the names in `THEMES`.
     pub theme: String,
+    /// Technical > Enable metadata editing: shows the Edit metadata entries (menu and right click). Off by default.
+    pub metadata_editing: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { source_dir: String::new(), close_to_tray: false, theme: DEFAULT_THEME.into() }
+        Self { source_dir: String::new(), close_to_tray: false, theme: DEFAULT_THEME.into(), metadata_editing: false }
     }
 }
 
@@ -76,5 +78,14 @@ mod tests {
         let red = Settings { theme: "red".into(), ..Settings::default() };
         assert_eq!(red.accent(), "#ff6b6b");
         assert!(THEMES.iter().any(|(name, _)| *name == DEFAULT_THEME));
+    }
+
+    #[test]
+    fn metadata_editing_is_off_by_default_and_kept_when_the_key_is_missing() {
+        assert!(!Settings::default().metadata_editing);
+        let old: Settings = serde_json::from_str(r#"{ "sourceDir": "C:\\Music", "theme": "blue" }"#).unwrap();
+        assert!(!old.metadata_editing);
+        let on: Settings = serde_json::from_str(r#"{ "metadataEditing": true }"#).unwrap();
+        assert!(on.metadata_editing);
     }
 }

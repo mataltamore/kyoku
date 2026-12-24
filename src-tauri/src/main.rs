@@ -36,6 +36,7 @@ fn create_player_window(app: &tauri::AppHandle) -> tauri::Result<()> {
         .menu(menu::build(app)?)
         .visible(true)
         .build()?;
+    menu::remove_check_gutter(&win);
 
     let app = app.clone();
     let window = win.clone();
