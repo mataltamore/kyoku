@@ -176,6 +176,19 @@ impl PlaylistStore {
         self.save();
         true
     }
+
+    /// Moves the song at `from` so that it ends up at position `to` (both are positions in the current list).
+    pub fn move_song(&mut self, id: &str, from: usize, to: usize) -> bool {
+        let Some(playlist) = self.get_mut(id) else { return false };
+        let len = playlist.songs.len();
+        if from >= len || to >= len || from == to {
+            return false;
+        }
+        let song = playlist.songs.remove(from);
+        playlist.songs.insert(to, song);
+        self.save();
+        true
+    }
 }
 
 #[cfg(test)]
@@ -219,6 +232,22 @@ mod tests {
         assert_eq!(store.get(&id).unwrap().songs, ["b"]);
         assert!(store.remove(&id));
         assert_eq!(store.len(), 0);
+    }
+
+    #[test]
+    fn songs_can_be_moved() {
+        let file = temp_file("move");
+        let mut store = PlaylistStore::new(file.clone());
+        let id = store.create("Mix", vec!["a".into(), "b".into(), "c".into(), "d".into()]).id;
+        assert!(store.move_song(&id, 0, 2));
+        assert_eq!(store.get(&id).unwrap().songs, ["b", "c", "a", "d"]);
+        assert!(store.move_song(&id, 3, 0));
+        assert_eq!(store.get(&id).unwrap().songs, ["d", "b", "c", "a"]);
+        assert!(!store.move_song(&id, 1, 1)); // same place: nothing to do
+        assert!(!store.move_song(&id, 4, 0)); // out of range
+        assert!(!store.move_song(&id, 0, 4));
+        assert!(!store.move_song("nope", 0, 1));
+        assert_eq!(PlaylistStore::new(file).get(&id).unwrap().songs, ["d", "b", "c", "a"]); // saved
     }
 
     #[test]

@@ -148,6 +148,14 @@ pub fn playlist_remove_song(app: AppHandle, id: String, index: usize) {
     }
 }
 
+/// Drag and drop in the Playlists window: the song at `from` is dropped at position `to`.
+#[tauri::command]
+pub fn playlist_move_song(app: AppHandle, id: String, from: usize, to: usize) {
+    if lock(&app.state::<AppState>().playlists).move_song(&id, from, to) {
+        broadcast(&app);
+    }
+}
+
 #[derive(Deserialize)]
 pub struct PlayCommand {
     id: String,

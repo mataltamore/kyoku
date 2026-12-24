@@ -93,6 +93,7 @@ fn main() {
             playlists::playlist_rename,
             playlists::playlist_delete,
             playlists::playlist_remove_song,
+            playlists::playlist_move_song,
             playlists::playlist_play,
             playlists::playlist_from_list,
             prompt::prompt_init,

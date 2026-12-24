@@ -127,8 +127,30 @@
   user-select: none;
   transition: background 0.12s;
 }
+.pls-row {
+  cursor: grab;
+  position: relative;
+}
 .pls-row:hover {
   background: var(--hover);
+}
+/* Reordering: the dragged song floats above the others, which slide out of its way */
+.pls-row.shifting {
+  transition: transform 0.14s ease;
+}
+.pls-row.dragging {
+  z-index: 2;
+  background: var(--active);
+  box-shadow:
+    inset 2px 0 0 var(--accent),
+    0 6px 18px rgb(0 0 0 / 0.5);
+  transition: none;
+  pointer-events: none;
+}
+body.pl-dragging,
+body.pl-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
 }
 .pls-row.missing .pls-cover,
 .pls-row.missing .pls-main,
