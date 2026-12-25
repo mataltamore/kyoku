@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use std::{fs, path::Path};
 
-/// Accent colors for View > Choose a theme, in menu order (add a color here to add a theme).
+/// Accent colors for Preferences > Choose a theme, in menu order (add a color here to add a theme).
 pub const THEMES: [(&str, &str); 6] = [
     ("green", "#4cd98a"),
     ("blue", "#3fb0ff"),
@@ -25,7 +25,7 @@ pub struct Settings {
     pub close_to_tray: bool,
     /// One of the names in `THEMES`.
     pub theme: String,
-    /// View > Night mode: the dark interface (default) or, when off, the light one.
+    /// Preferences > Night mode: the dark interface (default) or, when off, the light one.
     pub night_mode: bool,
     /// File > Technical > Enable metadata editing: shows the Edit metadata entries (menu and right click). Off by default.
     pub metadata_editing: bool,

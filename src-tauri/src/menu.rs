@@ -105,17 +105,19 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .item(&queue)
         .item(&playlists)
         .item(&item(app, "view:search", "Advanced search", Some("CmdOrCtrl+Shift+F"))?)
+        .build()?;
+    // Appearance first, then background mode with the two window actions that only work while it is on
+    let preferences = SubmenuBuilder::new(app, "Preferences")
+        .item(&theme_menu)
+        .item(&night_item)
         .separator()
         .item(&background_item)
         .item(&minimize)
         .item(&close)
-        .separator()
-        .item(&theme_menu)
-        .item(&night_item)
         .build()?;
 
     *lock(&state.menu) = Some(MenuHandles { edit, technical: technical.clone(), metadata_check, queue, playlists, background: background_item, minimize, close, themes, night: night_item });
-    MenuBuilder::new(app).item(&file).item(&view).build()
+    MenuBuilder::new(app).item(&file).item(&view).item(&preferences).build()
 }
 
 // ---------- Keeping labels and states current ----------
@@ -235,7 +237,7 @@ fn send_theme(app: &AppHandle) {
     app_icon::apply(app); // the tray and window icons follow the theme too
 }
 
-/// View > Night mode: the dark interface (default) or the light one.
+/// Preferences > Night mode: the dark interface (default) or the light one.
 fn toggle_night_mode(app: &AppHandle) {
     let state = app.state::<AppState>();
     {

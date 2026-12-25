@@ -1,6 +1,6 @@
 // Loaded as a plain script in the <head> of every page (not a module), so it runs before the first paint.
 // The accent color and night mode come from settings.json: the app injects them as window.__ACCENT__ and
-// window.__NIGHT__ when it creates the window, and sends 'theme:changed' when the user changes them in the View menu.
+// window.__NIGHT__ when it creates the window, and sends 'theme:changed' when the user changes them in the Preferences menu.
 (() => {
   const root = document.documentElement;
   let accent = window.__ACCENT__;

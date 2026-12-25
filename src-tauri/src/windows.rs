@@ -21,9 +21,10 @@ fn window_theme(night: bool) -> Theme {
     if night { Theme::Dark } else { Theme::Light }
 }
 
-/// Night mode switched: window background (no flash while resizing) and title bar of every open window.
+/// Night mode switched (or the app just started): window background (no flash while resizing), title bar and menus.
 pub fn apply_mode(app: &AppHandle) {
     let night = lock(&app.state::<AppState>().settings).night_mode;
+    crate::native_menus::apply(night);
     for win in app.webview_windows().values() {
         let _ = win.set_background_color(Some(background(night)));
         let _ = win.set_theme(Some(window_theme(night)));

@@ -13,6 +13,7 @@ mod app_icon;
 mod editor;
 mod library;
 mod menu;
+mod native_menus;
 mod mini;
 mod playlist_store;
 mod playlists;
@@ -71,6 +72,7 @@ fn main() {
             let paths = app.path();
             app.manage(AppState::new(paths.data_dir()?.join(state::DATA_FOLDER), paths.local_data_dir()?.join(state::DATA_FOLDER)));
             create_player_window(app.handle())?;
+            windows::apply_mode(app.handle()); // after the window exists: the menus then follow night mode, not the system theme
             tray::update(app.handle());
             Ok(())
         })
