@@ -6,7 +6,7 @@ use crate::{
     app_icon, editor, library, playlists, queue,
     settings::THEMES,
     state::{lock, AppState},
-    tray, windows,
+    tray, update, windows,
 };
 use serde::Serialize;
 use std::path::Path;
@@ -103,6 +103,10 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .item(&playlists)
         .item(&item(app, "view:search", "Advanced search", Some("CmdOrCtrl+Shift+F"))?)
         .build()?;
+    let help = SubmenuBuilder::new(app, "Help")
+        .item(&item(app, "help:about", "About Kyoku", None)?)
+        .item(&item(app, "help:update", "Check for updates", None)?)
+        .build()?;
     // Appearance first, then background mode with the two window actions that only work while it is on
     let preferences = SubmenuBuilder::new(app, "Preferences")
         .item(&theme_menu)
@@ -114,7 +118,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .build()?;
 
     *lock(&state.menu) = Some(MenuHandles { edit, file: file.clone(), metadata_check, queue, playlists, background: background_item, minimize, close, themes, night: night_item });
-    MenuBuilder::new(app).item(&file).item(&view).item(&preferences).build()
+    MenuBuilder::new(app).item(&file).item(&view).item(&preferences).item(&help).build()
 }
 
 // ---------- Menu of the helper windows (Playlists, Queue, Metadata editor) ----------
@@ -362,6 +366,8 @@ async fn handle(app: &AppHandle, id: &str) {
             }
         }
         "file:devtools" => toggle_devtools(app),
+        "help:about" => update::show_about(app),
+        "help:update" => update::start_check(app),
         "win:devtools" => {
             if let Some(win) = focused_window(app) {
                 if win.is_devtools_open() {

@@ -144,6 +144,21 @@ api.onTrackUpdated(({ path, track }) => {
 // ---------- Mini-player (opens when this window is closed in background mode) ----------
 // It shows what the player publishes (while it is open) and sends commands back
 api.onMiniActive(setMiniActive);
+
+// Help > Check for updates: the app gives the GitHub address, this page asks and reports the tag of the latest release
+api.onUpdateCheck(async ({ url }) => {
+  let tag = null;
+  let error = null;
+  try {
+    const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
+    if (response.status === 404) error = 'No release has been published yet.';
+    else if (!response.ok) error = `GitHub answered with error ${response.status}.`;
+    else tag = (await response.json()).tag_name ?? null;
+  } catch {
+    error = 'GitHub could not be reached. Check the internet connection.';
+  }
+  api.updateReport(tag, error);
+});
 api.onPlayerCommand(({ type, value }) => {
   switch (type) {
     case 'toggle':

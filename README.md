@@ -14,6 +14,7 @@ Built with [Tauri 2](https://tauri.app) (Rust and plain HTML/CSS/JS).
 - **Metadata editor**: edit tags and the cover of a song without any other tool (all supported formats). Hidden by default so songs are never changed by accident: switch it on with **File > Enable metadata editing**, then use **File > Edit metadata** or right click a song > **Edit metadata**.
 - **Background mode** (optional): closing the window keeps Kyoku in the system tray and opens a small always-on-top mini-player.
 - **Themes and layout**: six accent colors, **night mode** (the default) or a light day mode from **Preferences > Night mode**, and a layout that adapts to the window size.
+- **Updates**: **Help > Check for updates** looks for a newer release on GitHub when you ask for it (Kyoku never connects by itself). **Help > About Kyoku** shows the version (1.1.0) and the project link, which can be clicked or copied.
 - **Keyboard shortcuts**: every button has a tooltip that shows its shortcut.
 
 ## Play it
@@ -54,6 +55,7 @@ For development, `npm install` once and then `npm run dev` starts the app from s
 ## How it is made
 
 - `src-tauri/`: the Rust side (library scan, tags, playlists, menus, tray, windows).
+- `src-tauri/src/update.rs`: the update check. The player page asks `api.github.com` for the latest release of the repository named in `REPO` (the only outside address allowed in `connect-src` in `tauri.conf.json`), and the app compares the tag with its own version. The version number lives in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`: change all three for a new release, and tag the release `vX.Y.Z`.
 - `src/`: the pages (player, queue, playlists, metadata editor, mini-player). Plain HTML, CSS and ES modules with no front-end build step, so a changed page only needs `npm run dev` restarted.
 - Settings and playlists are stored in a folder called `Kyoku Config` (on Windows `%APPDATA%\Kyoku Config`: `settings.json` and `playlists.json`). **File > Show settings file** opens it.
 - The **File** menu also holds the less common options: show the settings and playlists files, toggle the developer tools, and the metadata editing switch (`metadataEditing` in `settings.json`, `false` by default). The Playlists, Queue and metadata editor windows have a small **File** menu with Toggle developer tools (F12) and Close window (Ctrl+W), and no minimize button.

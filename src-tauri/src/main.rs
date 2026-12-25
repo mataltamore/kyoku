@@ -25,6 +25,7 @@ mod settings;
 mod state;
 mod tags;
 mod tray;
+mod update;
 mod windows;
 
 use state::{lock, AppState};
@@ -99,6 +100,9 @@ fn main() {
             playlists::playlist_move,
             playlists::playlist_play,
             playlists::playlist_from_list,
+            update::update_report,
+            update::about_info,
+            update::about_open,
             prompt::prompt_init,
             prompt::prompt_resize,
             prompt::prompt_submit,

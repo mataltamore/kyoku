@@ -109,7 +109,7 @@ pub fn return_focus_on_close(app: &AppHandle, win: &WebviewWindow) {
 // A modal window disables its parent while it is open. It is created hidden and shown once its page reports its
 // size (a window that is disabled-parent AND hidden makes Windows hand the focus to another application).
 
-fn center_over<R: Runtime>(parent: &WebviewWindow<R>, win: &WebviewWindow<R>) {
+pub fn center_over<R: Runtime>(parent: &WebviewWindow<R>, win: &WebviewWindow<R>) {
     if let (Ok(at), Ok(parent_size), Ok(size)) = (parent.outer_position(), parent.outer_size(), win.outer_size()) {
         let x = at.x + (parent_size.width as i32 - size.width as i32) / 2;
         let y = at.y + (parent_size.height as i32 - size.height as i32) / 2;

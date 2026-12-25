@@ -1,0 +1,54 @@
+/* About window (uses the theme variables from style.css). The text can be selected and copied. */
+#about {
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px var(--pad);
+  user-select: text;
+}
+#about h1 {
+  font-size: 22px;
+  font-weight: 600;
+}
+#aversion {
+  color: var(--accent);
+  font-weight: 600;
+}
+#adesc {
+  margin: 8px 0 10px;
+  color: var(--muted);
+}
+#alabel {
+  color: var(--muted);
+  font-size: 12px;
+}
+#alink {
+  color: var(--accent);
+  word-break: break-all;
+  cursor: pointer;
+}
+#alink:hover {
+  text-decoration: underline;
+}
+#afoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.btn {
+  width: auto;
+  min-width: 96px;
+  height: 32px;
+  padding: 0 16px;
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--bg);
+  font-weight: 600;
+}
+.btn.primary:hover {
+  background: var(--accent);
+  filter: brightness(1.12);
+}

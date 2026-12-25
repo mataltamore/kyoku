@@ -22,6 +22,10 @@ export const bumpCover = (file) => coverVersions.set(file, (coverVersions.get(fi
 export const api = {
   // ---- every window
   closeWindow: () => invoke('close_window'),
+  aboutInfo: () => invoke('about_info'),
+  aboutOpen: () => invoke('about_open'),
+  updateReport: (tag, error) => invoke('update_report', { tag, error }),
+  onUpdateCheck: on('update:check'),
 
   // ---- player window: library
   getSource: () => invoke('library_source'),
