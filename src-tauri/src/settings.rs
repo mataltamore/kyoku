@@ -1,4 +1,4 @@
-//! settings.json: the music folder, background mode, theme and the metadata editing switch. Editable by hand while the app is off.
+//! settings.json: the music folder, background mode, theme, night mode and the metadata editing switch. Editable by hand while the app is off.
 
 use serde::{Deserialize, Serialize};
 use std::{fs, path::Path};
@@ -25,13 +25,15 @@ pub struct Settings {
     pub close_to_tray: bool,
     /// One of the names in `THEMES`.
     pub theme: String,
+    /// View > Night mode: the dark interface (default) or, when off, the light one.
+    pub night_mode: bool,
     /// File > Technical > Enable metadata editing: shows the Edit metadata entries (menu and right click). Off by default.
     pub metadata_editing: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { source_dir: String::new(), close_to_tray: false, theme: DEFAULT_THEME.into(), metadata_editing: false }
+        Self { source_dir: String::new(), close_to_tray: false, theme: DEFAULT_THEME.into(), night_mode: true, metadata_editing: false }
     }
 }
 
@@ -78,6 +80,15 @@ mod tests {
         let red = Settings { theme: "red".into(), ..Settings::default() };
         assert_eq!(red.accent(), "#ff6b6b");
         assert!(THEMES.iter().any(|(name, _)| *name == DEFAULT_THEME));
+    }
+
+    #[test]
+    fn night_mode_is_on_by_default_and_when_the_key_is_missing() {
+        assert!(Settings::default().night_mode);
+        let old: Settings = serde_json::from_str(r#"{ "theme": "blue" }"#).unwrap();
+        assert!(old.night_mode);
+        let day: Settings = serde_json::from_str(r#"{ "nightMode": false }"#).unwrap();
+        assert!(!day.night_mode);
     }
 
     #[test]

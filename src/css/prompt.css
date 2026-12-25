@@ -34,6 +34,9 @@
 #perror[hidden] {
   display: none;
 }
+:root[data-mode='day'] #perror {
+  color: #c0392b;
+}
 #perror {
   min-height: 14px;
   color: #ff8a8a;

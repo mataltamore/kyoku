@@ -29,6 +29,7 @@ pub struct MenuHandles {
     minimize: Item,
     close: Item,
     themes: Vec<(&'static str, CheckMenuItem<Wry>)>,
+    night: CheckMenuItem<Wry>,
 }
 
 fn item(app: &AppHandle, id: &str, text: &str, accelerator: Option<&str>) -> tauri::Result<Item> {
@@ -49,9 +50,9 @@ fn background_text(on: bool) -> String {
 /// Builds the menu bar and remembers the items that change later.
 pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let state = app.state::<AppState>();
-    let (background, theme, editing) = {
+    let (background, theme, editing, night) = {
         let settings = lock(&state.settings);
-        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing)
+        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing, settings.night_mode)
     };
 
     // File > Technical > Edit metadata: only in the menu while metadata editing is switched on, enabled only while a row is selected
@@ -79,6 +80,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         theme_menu = theme_menu.item(theme_item);
     }
     let theme_menu = theme_menu.build()?;
+    let night_item = CheckMenuItem::with_id(app, "view:night", "Night mode", true, night, None::<&str>)?;
 
     let mut technical = SubmenuBuilder::new(app, "Technical")
         .item(&item(app, "tech:settings", "Show settings file", None)?)
@@ -109,9 +111,10 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .item(&close)
         .separator()
         .item(&theme_menu)
+        .item(&night_item)
         .build()?;
 
-    *lock(&state.menu) = Some(MenuHandles { edit, technical: technical.clone(), metadata_check, queue, playlists, background: background_item, minimize, close, themes });
+    *lock(&state.menu) = Some(MenuHandles { edit, technical: technical.clone(), metadata_check, queue, playlists, background: background_item, minimize, close, themes, night: night_item });
     MenuBuilder::new(app).item(&file).item(&view).build()
 }
 
@@ -133,14 +136,15 @@ pub fn refresh_counts(app: &AppHandle) {
     }
 }
 
-/// Background mode item, Minimize / Close window, theme check marks, metadata editing switch.
+/// Background mode item, Minimize / Close window, theme and night mode check marks, metadata editing switch.
 fn refresh_settings(app: &AppHandle) {
     let state = app.state::<AppState>();
-    let (background, theme, editing) = {
+    let (background, theme, editing, night) = {
         let settings = lock(&state.settings);
-        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing)
+        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing, settings.night_mode)
     };
     if let Some(handles) = handles(app) {
+        let _ = handles.night.set_checked(night);
         let _ = handles.metadata_check.set_checked(editing);
         let present = handles.technical.items().map_or(false, |items| items.iter().any(|i| i.id() == EDIT_ID));
         if editing && !present {
@@ -207,8 +211,9 @@ pub fn show_row_menu(app: AppHandle, window: WebviewWindow, file: String) -> tau
 // ---------- What the items do ----------
 
 #[derive(Serialize, Clone)]
-struct Accent {
+struct ThemeChange {
     accent: &'static str,
+    night: bool,
 }
 
 fn set_theme(app: &AppHandle, name: &str) {
@@ -220,9 +225,26 @@ fn set_theme(app: &AppHandle, name: &str) {
 }
 
 fn send_theme(app: &AppHandle) {
-    let accent = lock(&app.state::<AppState>().settings).accent();
-    let _ = app.emit("theme:changed", Accent { accent });
+    let state = app.state::<AppState>();
+    let (accent, night) = {
+        let settings = lock(&state.settings);
+        (settings.accent(), settings.night_mode)
+    };
+    let _ = app.emit("theme:changed", ThemeChange { accent, night });
+    windows::apply_mode(app);
     app_icon::apply(app); // the tray and window icons follow the theme too
+}
+
+/// View > Night mode: the dark interface (default) or the light one.
+fn toggle_night_mode(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    {
+        let mut settings = lock(&state.settings);
+        settings.night_mode = !settings.night_mode;
+    }
+    state.save_settings();
+    send_theme(app);
+    refresh_settings(app);
 }
 
 /// File > Reload player: re-reads settings and playlists, then the library.
@@ -295,6 +317,7 @@ async fn handle(app: &AppHandle, id: &str) {
             }
         }
         "tech:metadata" => toggle_metadata_editing(app),
+        "view:night" => toggle_night_mode(app),
         "file:source" => library::change_source(app.clone()).await,
         "file:reload" => reload_player(app),
         "tech:settings" => reveal(app, &state.settings_path()),

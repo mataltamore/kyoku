@@ -18,6 +18,16 @@
   --cols: var(--cover) 2fr 1.5fr 1.5fr 64px 56px; /* cover title artist album time track (wide: + genre, year) */
 }
 
+/* Day mode (View > Night mode off): same layout, light palette. theme.js sets data-mode on <html>. */
+:root[data-mode='day'] {
+  color-scheme: light; /* light native dropdowns and scrollbars */
+  --bg: #f6f6f8;
+  --panel: #ffffff;
+  --line: #dcdce2;
+  --text: #1b1b1f;
+  --muted: #6c6c76;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;

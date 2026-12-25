@@ -6,11 +6,29 @@ use crate::{
 };
 use serde::Serialize;
 use tauri::{
-    window::Color, AppHandle, Emitter, Manager, PhysicalPosition, Runtime, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window, WindowEvent, Wry,
+    window::Color, AppHandle, Emitter, Manager, PhysicalPosition, Runtime, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window, WindowEvent, Wry,
 };
 
 pub const PLAYER: &str = "player";
-const BACKGROUND: Color = Color(14, 14, 16, 255);
+const BACKGROUND_NIGHT: Color = Color(14, 14, 16, 255); // = --bg of the dark palette in style.css
+const BACKGROUND_DAY: Color = Color(246, 246, 248, 255); // = --bg of the light palette
+
+fn background(night: bool) -> Color {
+    if night { BACKGROUND_NIGHT } else { BACKGROUND_DAY }
+}
+
+fn window_theme(night: bool) -> Theme {
+    if night { Theme::Dark } else { Theme::Light }
+}
+
+/// Night mode switched: window background (no flash while resizing) and title bar of every open window.
+pub fn apply_mode(app: &AppHandle) {
+    let night = lock(&app.state::<AppState>().settings).night_mode;
+    for win in app.webview_windows().values() {
+        let _ = win.set_background_color(Some(background(night)));
+        let _ = win.set_theme(Some(window_theme(night)));
+    }
+}
 
 pub fn player(app: &AppHandle) -> Option<WebviewWindow> {
     app.get_webview_window(PLAYER)
@@ -21,22 +39,23 @@ pub fn emit_player<S: Serialize + Clone>(app: &AppHandle, event: &str, payload: 
     let _ = app.emit_to(PLAYER, event, payload);
 }
 
-/// A window builder with what every window shares: page, title, size, dark background, accent color, icon, no browser shortcuts.
-/// The accent is injected before the page runs, so the first paint already has it (see theme.js).
+/// A window builder with what every window shares: page, title, size, background and title bar of the current mode, accent color, icon, no browser shortcuts.
+/// The accent and the mode are injected before the page runs, so the first paint already has them (see theme.js).
 /// Windows are created hidden: each one shows itself when it is ready.
 pub fn builder<'a>(app: &'a AppHandle, label: &str, page: &str, title: &str, width: f64, height: f64) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
     let state = app.state::<AppState>();
-    let (accent, theme) = {
+    let (accent, theme, night) = {
         let settings = lock(&state.settings);
-        (settings.accent(), settings.theme_name())
+        (settings.accent(), settings.theme_name(), settings.night_mode)
     };
     let make = || {
         WebviewWindowBuilder::new(app, label, WebviewUrl::App(page.into()))
             .data_directory(state.webview_dir.clone())
             .title(title)
             .inner_size(width, height)
-            .background_color(BACKGROUND)
-            .initialization_script(format!("window.__ACCENT__ = '{accent}';"))
+            .background_color(background(night))
+            .theme(Some(window_theme(night)))
+            .initialization_script(format!("window.__ACCENT__ = '{accent}'; window.__NIGHT__ = {night};"))
             .browser_accelerator_keys(false) // F5, Ctrl+F, Ctrl+P... belong to the app
             .visible(false)
     };

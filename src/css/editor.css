@@ -112,6 +112,9 @@
   border-top: 1px solid var(--line);
   background: var(--panel);
 }
+:root[data-mode='day'] #eerror {
+  color: #c0392b;
+}
 #eerror {
   flex: 1;
   min-width: 0;

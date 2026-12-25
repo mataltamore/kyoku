@@ -13,7 +13,7 @@ Built with [Tauri 2](https://tauri.app) (Rust and plain HTML/CSS/JS).
 - **Playlists**: create playlists from the right-click menu or from an advanced search, and play them in order or shuffled. In the playlist window, drag a playlist in the left list, or a song inside a playlist, with the mouse to change its order.
 - **Metadata editor**: edit tags and the cover of a song without any other tool (all supported formats). Hidden by default so songs are never changed by accident: switch it on with **File > Technical > Enable metadata editing**, then use **File > Technical > Edit metadata** or right click a song > **Edit metadata**.
 - **Background mode** (optional): closing the window keeps Kyoku in the system tray and opens a small always-on-top mini-player.
-- **Themes and layout**: six accent colors, and a layout that adapts to the window size.
+- **Themes and layout**: six accent colors, **night mode** (the default) or a light day mode from **View > Night mode**, and a layout that adapts to the window size.
 - **Keyboard shortcuts**: every button has a tooltip that shows its shortcut.
 
 ## Play it
