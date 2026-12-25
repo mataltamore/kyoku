@@ -17,7 +17,7 @@ pub fn open_window(app: &AppHandle) {
         return;
     }
     let Some(player) = windows::player(app) else { return };
-    let built = windows::builder(app, "queue", "queue.html", "Queue", 420.0, 560.0).min_inner_size(320.0, 360.0).parent(&player).and_then(|b| Ok(b.build()?));
+    let built = windows::builder(app, "queue", "queue.html", "Queue", 420.0, 560.0).min_inner_size(320.0, 360.0).parent(&player).and_then(|b| Ok(b.minimizable(false).menu(menu::helper_window_menu(app)?).build()?));
     if let Ok(win) = built {
         windows::return_focus_on_close(app, &win);
         let _ = win.show();

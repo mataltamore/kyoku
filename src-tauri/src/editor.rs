@@ -1,6 +1,7 @@
 //! The metadata editor window: a key | value table plus the cover. Saving is done here (tags.rs).
 
 use crate::{
+    menu,
     state::{lock, AppState},
     tags::{self, Cover},
     windows,
@@ -33,7 +34,7 @@ pub fn open_window(app: &AppHandle, file: &str) {
     let built = windows::builder(app, "editor", "editor.html", "Edit metadata", 560.0, 780.0)
         .min_inner_size(420.0, 520.0)
         .parent(&player)
-        .and_then(|b| Ok(b.build()?));
+        .and_then(|b| Ok(b.minimizable(false).menu(menu::helper_window_menu(app)?).build()?));
     let Ok(win) = built else { return };
 
     let (app_for_events, parent) = (app.clone(), player.clone());

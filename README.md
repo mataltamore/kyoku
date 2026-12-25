@@ -11,7 +11,7 @@ Built with [Tauri 2](https://tauri.app) (Rust and plain HTML/CSS/JS).
 - **Playback**: seek, volume and mute, shuffle, repeat (all or one), a spectrum visualizer and a details panel with every tag of the song. The computer stays awake while a song plays.
 - **Queue**: line up songs to play next. Queued songs play before the normal order.
 - **Playlists**: create playlists from the right-click menu or from an advanced search, and play them in order or shuffled. In the playlist window, drag a playlist in the left list, or a song inside a playlist, with the mouse to change its order.
-- **Metadata editor**: edit tags and the cover of a song without any other tool (all supported formats). Hidden by default so songs are never changed by accident: switch it on with **File > Technical > Enable metadata editing**, then use **File > Technical > Edit metadata** or right click a song > **Edit metadata**.
+- **Metadata editor**: edit tags and the cover of a song without any other tool (all supported formats). Hidden by default so songs are never changed by accident: switch it on with **File > Enable metadata editing**, then use **File > Edit metadata** or right click a song > **Edit metadata**.
 - **Background mode** (optional): closing the window keeps Kyoku in the system tray and opens a small always-on-top mini-player.
 - **Themes and layout**: six accent colors, **night mode** (the default) or a light day mode from **Preferences > Night mode**, and a layout that adapts to the window size.
 - **Keyboard shortcuts**: every button has a tooltip that shows its shortcut.
@@ -55,5 +55,5 @@ For development, `npm install` once and then `npm run dev` starts the app from s
 
 - `src-tauri/`: the Rust side (library scan, tags, playlists, menus, tray, windows).
 - `src/`: the pages (player, queue, playlists, metadata editor, mini-player). Plain HTML, CSS and ES modules with no front-end build step, so a changed page only needs `npm run dev` restarted.
-- Settings and playlists are stored in a folder called `Kyoku Config` (on Windows `%APPDATA%\Kyoku Config`: `settings.json` and `playlists.json`). **File > Technical > Show settings file** opens it.
-- The **File > Technical** menu holds the less common options: show the settings and playlists files, toggle the developer tools, and the metadata editing switch (`metadataEditing` in `settings.json`, `false` by default).
+- Settings and playlists are stored in a folder called `Kyoku Config` (on Windows `%APPDATA%\Kyoku Config`: `settings.json` and `playlists.json`). **File > Show settings file** opens it.
+- The **File** menu also holds the less common options: show the settings and playlists files, toggle the developer tools, and the metadata editing switch (`metadataEditing` in `settings.json`, `false` by default). The Playlists, Queue and metadata editor windows have a small **File** menu with Toggle developer tools (F12) and Close window (Ctrl+W), and no minimize button.

@@ -27,7 +27,7 @@ pub struct Settings {
     pub theme: String,
     /// Preferences > Night mode: the dark interface (default) or, when off, the light one.
     pub night_mode: bool,
-    /// File > Technical > Enable metadata editing: shows the Edit metadata entries (menu and right click). Off by default.
+    /// File > Enable metadata editing: shows the Edit metadata entries (menu and right click). Off by default.
     pub metadata_editing: bool,
 }
 

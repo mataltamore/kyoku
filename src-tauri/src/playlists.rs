@@ -30,7 +30,7 @@ pub fn open_window(app: &AppHandle) {
     let built = windows::builder(app, "playlists", "playlists.html", "Playlists", 820.0, 560.0)
         .min_inner_size(560.0, 360.0)
         .parent(&player)
-        .and_then(|b| Ok(b.build()?));
+        .and_then(|b| Ok(b.minimizable(false).menu(menu::helper_window_menu(app)?).build()?));
     if let Ok(win) = built {
         windows::return_focus_on_close(app, &win);
         let _ = win.show();
