@@ -30,6 +30,26 @@ export const icons = {
   search: stroked('<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>'),
   close: stroked('<path d="M6 6l12 12M18 6L6 18"/>'),
   expand: stroked('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>'),
-  note: svg('<circle cx="12" cy="12" r="4"/>'),
+  // The cover of a song without one: the app logo (icons/icon.svg, same coordinates, without the gradients and blur
+  // so many small copies stay cheap): near black record, grooves, two glare wedges, label in the accent color.
+  note: `<svg viewBox="0 0 512 512" aria-hidden="true">
+    <circle cx="256" cy="256" r="256" style="fill:#131316"/>
+    <circle cx="256" cy="256" r="254" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="3"/>
+    <g fill="none" stroke="#fff" stroke-width="3">
+      <g stroke-opacity="0.1">
+        <circle cx="256" cy="256" r="236"/><circle cx="256" cy="256" r="224"/><circle cx="256" cy="256" r="212"/>
+        <circle cx="256" cy="256" r="200"/><circle cx="256" cy="256" r="188"/><circle cx="256" cy="256" r="176"/>
+      </g>
+      <circle cx="256" cy="256" r="164" stroke-opacity="0.24"/>
+      <g stroke-opacity="0.1"><circle cx="256" cy="256" r="152"/><circle cx="256" cy="256" r="140"/><circle cx="256" cy="256" r="128"/></g>
+    </g>
+    <g transform="rotate(-6 256 256)" style="fill:#fff;fill-opacity:0.1">
+      <path d="M360.5 162.9L438 94A244 244 0 0 1 480 168L386.3 204.9A140 140 0 0 0 360.5 162.9Z"/>
+      <path d="M360.5 162.9L438 94A244 244 0 0 1 480 168L386.3 204.9A140 140 0 0 0 360.5 162.9Z" transform="rotate(180 256 256)"/>
+    </g>
+    <circle cx="256" cy="256" r="108" style="fill:var(--accent)"/>
+    <circle cx="256" cy="256" r="88" fill="none" stroke="#000" stroke-opacity="0.22" stroke-width="5"/>
+    <circle cx="256" cy="256" r="17" style="fill:#0e0e10"/>
+  </svg>`,
   sort: svg('<path class="up" d="M12 4l5 6H7z"/><path class="dn" d="M12 20l-5-6h10z"/>'), // the arrows are lit by CSS
 };

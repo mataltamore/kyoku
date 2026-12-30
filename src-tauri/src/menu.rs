@@ -4,7 +4,7 @@
 
 use crate::{
     app_icon, editor, library, playlists, queue,
-    settings::THEMES,
+    settings::{MODES, THEMES},
     state::{lock, AppState},
     shortcuts, tray, update, windows,
 };
@@ -25,11 +25,11 @@ pub struct MenuHandles {
     metadata_check: CheckMenuItem<Wry>,
     queue: Item,
     playlists: Item,
-    background: Item,
+    background: CheckMenuItem<Wry>,
     minimize: Item,
     close: Item,
     themes: Vec<(&'static str, CheckMenuItem<Wry>)>,
-    night: CheckMenuItem<Wry>,
+    modes: Vec<(&'static str, CheckMenuItem<Wry>)>,
 }
 
 fn item(app: &AppHandle, id: &str, text: &str, accelerator: Option<&str>) -> tauri::Result<Item> {
@@ -42,29 +42,24 @@ fn item(app: &AppHandle, id: &str, text: &str, accelerator: Option<&str>) -> tau
 
 const EDIT_ID: &str = "file:edit";
 
-fn background_text(on: bool) -> String {
-    // A plain item showing the state: a checkbox would add a check column to every item of the menu
-    format!("Keep running in background (tray): {}", if on { "On" } else { "Off" })
-}
-
 /// Builds the menu bar and remembers the items that change later.
 pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let state = app.state::<AppState>();
-    let (background, theme, editing, night) = {
+    let (background, theme, editing, mode) = {
         let settings = lock(&state.settings);
-        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing, settings.night_mode)
+        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing, settings.mode().name())
     };
 
     // File > Edit metadata: only in the menu while metadata editing is switched on, enabled only while a row is selected
     let edit = item(app, EDIT_ID, "Edit metadata", Some("CmdOrCtrl+E"))?;
     edit.set_enabled(lock(&state.selected).is_some())?;
-    let metadata_check = CheckMenuItem::with_id(app, "file:metadata", "Enable metadata editing", true, editing, None::<&str>)?;
+    let metadata_check = CheckMenuItem::with_id(app, "pref:metadata", "Enable metadata editing", true, editing, None::<&str>)?;
     let queue = item(app, "view:queue", &format!("Queue ({})", lock(&state.queue).len()), Some("CmdOrCtrl+Shift+Q"))?;
     let playlists = item(app, "view:playlists", &format!("Playlists ({})", lock(&state.playlists).len()), Some("CmdOrCtrl+Shift+P"))?;
-    let background_item = item(app, "view:background", &background_text(background), None)?;
-    // Plain items (role items ignore `enabled`), only active in background mode
-    let minimize = item(app, "view:minimize", "Minimize window", Some("CmdOrCtrl+M"))?;
-    let close = item(app, "view:close", "Close window", Some("CmdOrCtrl+W"))?;
+    let background_item = CheckMenuItem::with_id(app, "view:background", "Enable tray (keep running in background)", true, background, None::<&str>)?;
+    // File > Minimize window / Close window: plain items (role items ignore `enabled`), only active in background mode
+    let minimize = item(app, "file:minimize", "Minimize window", Some("CmdOrCtrl+M"))?;
+    let close = item(app, "file:close", "Close window", Some("CmdOrCtrl+W"))?;
     minimize.set_enabled(background)?;
     close.set_enabled(background)?;
 
@@ -75,27 +70,34 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             CheckMenuItem::with_id(app, format!("theme:{name}"), label, true, *name == theme, None::<&str>).map(|i| (*name, i))
         })
         .collect::<tauri::Result<_>>()?;
-    let mut theme_menu = SubmenuBuilder::new(app, "Choose a theme");
+    let mut theme_menu = SubmenuBuilder::new(app, "Theme");
     for (_, theme_item) in &themes {
         theme_menu = theme_menu.item(theme_item);
     }
     let theme_menu = theme_menu.build()?;
-    let night_item = CheckMenuItem::with_id(app, "view:night", "Night mode", true, night, None::<&str>)?;
+    let modes: Vec<(&'static str, CheckMenuItem<Wry>)> = MODES
+        .iter()
+        .map(|(name, label)| CheckMenuItem::with_id(app, format!("mode:{name}"), *label, true, *name == mode, None::<&str>).map(|i| (*name, i)))
+        .collect::<tauri::Result<_>>()?;
+    let mut mode_menu = SubmenuBuilder::new(app, "Mode");
+    for (_, mode_item) in &modes {
+        mode_menu = mode_menu.item(mode_item);
+    }
+    let mode_menu = mode_menu.build()?;
 
     let mut file = SubmenuBuilder::new(app, "File")
         .item(&item(app, "file:source", "Change source", Some("CmdOrCtrl+O"))?)
         .item(&item(app, "file:reload", "Reload player", Some("CmdOrCtrl+R"))?)
         .separator()
         .item(&item(app, "file:settings", "Show settings file", None)?)
-        .item(&item(app, "file:playlists", "Show playlists file", None)?)
-        .item(&item(app, "file:devtools", "Toggle developer tools", None)?)
-        .separator()
-        .item(&metadata_check);
+        .item(&item(app, "file:playlists", "Show playlists file", None)?);
     if editing {
-        file = file.item(&edit); // right under its switch (see refresh_settings)
+        file = file.item(&edit); // right under "Show playlists file" (see refresh_settings)
     }
     let file = file
         .separator()
+        .item(&minimize)
+        .item(&close)
         .item(&item(app, "file:exit", "Exit", Some("CmdOrCtrl+Q"))?)
         .build()?;
     let view = SubmenuBuilder::new(app, "View")
@@ -103,35 +105,37 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .item(&playlists)
         .item(&item(app, "view:search", "Advanced search", Some("CmdOrCtrl+Shift+F"))?)
         .build()?;
-    let help = SubmenuBuilder::new(app, "Help")
-        .item(&item(app, "help:shortcuts", "Keyboard shortcuts", Some("F1"))?)
-        .separator()
-        .item(&item(app, "help:about", "About Kyoku", None)?)
-        .item(&item(app, "help:update", "Check for updates", None)?)
-        .build()?;
-    // Appearance first, then background mode with the two window actions that only work while it is on
+    let help = help_menu(app)?;
+    // Appearance first (mode, theme), then the two switches (tray, metadata editing)
     let preferences = SubmenuBuilder::new(app, "Preferences")
+        .item(&mode_menu)
         .item(&theme_menu)
-        .item(&night_item)
         .separator()
         .item(&background_item)
-        .item(&minimize)
-        .item(&close)
+        .item(&metadata_check)
         .build()?;
 
-    *lock(&state.menu) = Some(MenuHandles { edit, file: file.clone(), metadata_check, queue, playlists, background: background_item, minimize, close, themes, night: night_item });
+    *lock(&state.menu) = Some(MenuHandles { edit, file: file.clone(), metadata_check, queue, playlists, background: background_item, minimize, close, themes, modes });
     MenuBuilder::new(app).item(&file).item(&view).item(&preferences).item(&help).build()
 }
 
 // ---------- Menu of the helper windows (Playlists, Queue, Metadata editor) ----------
 
-/// A one-menu bar (File) for the helper windows: developer tools and close. (The player has the full menu above.)
+/// Help menu, the same in every window that has a menu bar (each menu needs its own items).
+fn help_menu(app: &AppHandle) -> tauri::Result<Submenu<Wry>> {
+    SubmenuBuilder::new(app, "Help")
+        .item(&item(app, "help:shortcuts", "Keyboard shortcuts", Some("F1"))?)
+        .item(&item(app, "help:devtools", "Toggle developer tools", Some("F12"))?)
+        .separator()
+        .item(&item(app, "help:about", "About Kyoku", None)?)
+        .item(&item(app, "help:update", "Check for updates", None)?)
+        .build()
+}
+
+/// The menu bar of the helper windows (Playlists, Queue, metadata editor, About, Keyboard shortcuts): File > Close window, and the Help menu.
 pub fn helper_window_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
-    let file = SubmenuBuilder::new(app, "File")
-        .item(&item(app, "win:devtools", "Toggle developer tools", Some("F12"))?)
-        .item(&item(app, "win:close", "Close window", Some("CmdOrCtrl+W"))?)
-        .build()?;
-    MenuBuilder::new(app).item(&file).build()
+    let file = SubmenuBuilder::new(app, "File").item(&item(app, "win:close", "Close window", Some("CmdOrCtrl+W"))?).build()?;
+    MenuBuilder::new(app).item(&file).item(&help_menu(app)?).build()
 }
 
 /// The window the user is working in (a menu click does not say which window's menu it came from).
@@ -157,27 +161,29 @@ pub fn refresh_counts(app: &AppHandle) {
     }
 }
 
-/// Background mode item, Minimize / Close window, theme and night mode check marks, metadata editing switch.
+/// Tray switch, File > Minimize / Close window, theme and color mode check marks, metadata editing switch.
 fn refresh_settings(app: &AppHandle) {
     let state = app.state::<AppState>();
-    let (background, theme, editing, night) = {
+    let (background, theme, editing, mode) = {
         let settings = lock(&state.settings);
-        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing, settings.night_mode)
+        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing, settings.mode().name())
     };
     if let Some(handles) = handles(app) {
-        let _ = handles.night.set_checked(night);
+        for (name, mode_item) in &handles.modes {
+            let _ = mode_item.set_checked(*name == mode);
+        }
         let _ = handles.metadata_check.set_checked(editing);
         let items = handles.file.items().unwrap_or_default();
         let present = items.iter().any(|i| i.id() == EDIT_ID);
         if editing && !present {
-            // right under its switch
-            if let Some(switch) = items.iter().position(|i| i.id() == "file:metadata") {
-                let _ = handles.file.insert(&handles.edit, switch + 1);
+            // right under "Show playlists file"
+            if let Some(last) = items.iter().position(|i| i.id() == "file:playlists") {
+                let _ = handles.file.insert(&handles.edit, last + 1);
             }
         } else if !editing && present {
             let _ = handles.file.remove(&handles.edit);
         }
-        let _ = handles.background.set_text(background_text(background));
+        let _ = handles.background.set_checked(background);
         let _ = handles.minimize.set_enabled(background);
         let _ = handles.close.set_enabled(background);
         for (name, theme_item) in &handles.themes {
@@ -249,24 +255,20 @@ fn set_theme(app: &AppHandle, name: &str) {
     refresh_settings(app);
 }
 
-fn send_theme(app: &AppHandle) {
+pub fn send_theme(app: &AppHandle) {
     let state = app.state::<AppState>();
-    let (accent, night) = {
-        let settings = lock(&state.settings);
-        (settings.accent(), settings.night_mode)
-    };
+    let accent = lock(&state.settings).accent();
+    let night = windows::is_night(app); // the dark interface is on right now (also with System default)
     let _ = app.emit("theme:changed", ThemeChange { accent, night });
     windows::apply_mode(app);
     app_icon::apply(app); // the tray and window icons follow the theme too
 }
 
-/// Preferences > Night mode: the dark interface (default) or the light one.
-fn toggle_night_mode(app: &AppHandle) {
+/// Preferences > Mode: dark (default), light, or the system's setting.
+fn set_mode(app: &AppHandle, name: &str) {
+    let Some((name, _)) = MODES.iter().find(|(n, _)| *n == name) else { return };
     let state = app.state::<AppState>();
-    {
-        let mut settings = lock(&state.settings);
-        settings.night_mode = !settings.night_mode;
-    }
+    lock(&state.settings).mode = (*name).into();
     state.save_settings();
     send_theme(app);
     refresh_settings(app);
@@ -314,8 +316,9 @@ fn reveal(app: &AppHandle, path: &Path) {
     let _ = app.opener().reveal_item_in_dir(path);
 }
 
+/// Help > Toggle developer tools: for the window the user is working in.
 fn toggle_devtools(app: &AppHandle) {
-    if let Some(win) = windows::player(app) {
+    if let Some(win) = focused_window(app).or_else(|| windows::player(app)) {
         if win.is_devtools_open() {
             win.close_devtools();
         } else {
@@ -341,8 +344,7 @@ async fn handle(app: &AppHandle, id: &str) {
                 editor::open_window(app, &file.to_string_lossy());
             }
         }
-        "file:metadata" => toggle_metadata_editing(app),
-        "view:night" => toggle_night_mode(app),
+        "pref:metadata" => toggle_metadata_editing(app),
         "file:source" => library::change_source(app.clone()).await,
         "file:reload" => reload_player(app),
         "file:settings" => reveal(app, &state.settings_path()),
@@ -357,29 +359,20 @@ async fn handle(app: &AppHandle, id: &str) {
         "view:playlists" => playlists::open_window(app),
         "view:search" => windows::emit_player(app, "search:advanced", ()),
         "view:background" => toggle_background(app),
-        "view:minimize" => {
+        "file:minimize" => {
             if let Some(win) = windows::player(app) {
                 let _ = win.minimize();
             }
         }
-        "view:close" => {
+        "file:close" => {
             if let Some(win) = windows::player(app) {
                 let _ = win.close();
             }
         }
-        "file:devtools" => toggle_devtools(app),
+        "help:devtools" => toggle_devtools(app),
         "help:shortcuts" => shortcuts::open_window(app),
         "help:about" => update::show_about(app),
         "help:update" => update::start_check(app),
-        "win:devtools" => {
-            if let Some(win) = focused_window(app) {
-                if win.is_devtools_open() {
-                    win.close_devtools();
-                } else {
-                    win.open_devtools();
-                }
-            }
-        }
         "win:close" => {
             if let Some(win) = focused_window(app) {
                 let _ = win.close();
@@ -406,6 +399,8 @@ async fn handle(app: &AppHandle, id: &str) {
                 playlists::add_songs(app, list_id, vec![path]);
             } else if let Some(name) = other.strip_prefix("theme:") {
                 set_theme(app, name);
+            } else if let Some(name) = other.strip_prefix("mode:") {
+                set_mode(app, name);
             }
         }
     }

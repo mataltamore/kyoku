@@ -5,7 +5,7 @@
 //! SetPreferredAppMode (ordinal 135) and FlushMenuThemes (136), the same library muda already uses for the menu bar.
 //! Best effort: when anything is missing the menus simply keep following the system.
 
-/// Night mode on: dark menus, off: light menus, whatever the system theme is.
+/// Dark interface: dark menus, otherwise light menus, whatever the system theme is.
 #[cfg(windows)]
 pub fn apply(night: bool) {
     use std::ffi::c_void;
@@ -45,3 +45,30 @@ pub fn apply(night: bool) {
 
 #[cfg(not(windows))]
 pub fn apply(_night: bool) {}
+
+/// True when Windows is set to dark apps (Settings > Personalization > Colors), None when that cannot be read.
+#[cfg(windows)]
+pub fn system_is_dark() -> Option<bool> {
+    use std::ffi::c_void;
+
+    #[link(name = "advapi32")]
+    extern "system" {
+        fn RegGetValueW(hkey: *mut c_void, subkey: *const u16, value: *const u16, flags: u32, kind: *mut u32, data: *mut c_void, size: *mut u32) -> i32;
+    }
+    const HKEY_CURRENT_USER: usize = 0x8000_0001;
+    const RRF_RT_REG_DWORD: u32 = 0x10;
+
+    let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+    let (subkey, value) = (wide(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"), wide("AppsUseLightTheme"));
+    let (mut data, mut size) = (1u32, std::mem::size_of::<u32>() as u32);
+    // SAFETY: plain registry read into a u32 of the size that is passed.
+    let status = unsafe {
+        RegGetValueW(HKEY_CURRENT_USER as *mut c_void, subkey.as_ptr(), value.as_ptr(), RRF_RT_REG_DWORD, std::ptr::null_mut(), &mut data as *mut u32 as *mut c_void, &mut size)
+    };
+    (status == 0).then_some(data == 0)
+}
+
+#[cfg(not(windows))]
+pub fn system_is_dark() -> Option<bool> {
+    None
+}

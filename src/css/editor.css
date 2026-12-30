@@ -46,8 +46,9 @@
   overflow: hidden;
 }
 #ecover svg {
-  width: 48px;
-  height: 48px;
+  width: 88%;
+  height: auto;
+  aspect-ratio: 1;
 }
 #ecover img {
   width: 100%;

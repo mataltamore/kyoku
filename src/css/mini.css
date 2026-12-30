@@ -26,8 +26,9 @@
   color: var(--muted);
 }
 #mini-cover svg {
-  width: 40px;
-  height: 40px;
+  width: 88%;
+  height: auto;
+  aspect-ratio: 1;
 }
 #mini-cover img {
   width: 100%;

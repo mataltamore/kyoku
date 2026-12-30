@@ -18,7 +18,7 @@
   --cols: var(--cover) 2fr 1.5fr 1.5fr 64px 56px; /* cover title artist album time track (wide: + genre, year) */
 }
 
-/* Day mode (Preferences > Night mode off): same layout, light palette. theme.js sets data-mode on <html>. */
+/* Light interface (Preferences > Mode > Light mode, or System default with a light Windows): same layout, light palette. theme.js sets data-mode on <html>. */
 :root[data-mode='day'] {
   color-scheme: light; /* light native dropdowns and scrollbars */
   --bg: #f6f6f8;
@@ -375,8 +375,9 @@ svg {
   overflow: hidden;
 }
 .r-cover svg {
-  width: 20px;
-  height: 20px;
+  width: 88%;
+  height: auto;
+  aspect-ratio: 1;
 }
 .r-cover img,
 #cover img {
@@ -419,8 +420,9 @@ svg {
   overflow: hidden;
 }
 #cover svg {
-  width: 56px;
-  height: 56px;
+  width: 88%;
+  height: auto;
+  aspect-ratio: 1;
 }
 #meta {
   display: flex;
@@ -764,8 +766,9 @@ input[type='range']::-webkit-slider-thumb {
     width: 48px;
   }
   #cover svg {
-    width: 24px;
-    height: 24px;
+    width: 88%;
+    height: auto;
+    aspect-ratio: 1;
   }
   #meta {
     grid-area: meta;

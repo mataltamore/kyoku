@@ -31,17 +31,6 @@ pub struct QueueItem {
 /// Windows) and the web view's own storage (in the local app data folder).
 pub const DATA_FOLDER: &str = "Kyoku";
 
-/// The folder name used by earlier versions. Its content is moved to `DATA_FOLDER` on the first start.
-pub const OLD_DATA_FOLDER: &str = "Kyoku Config";
-
-/// Moves `<base>/Kyoku Config` to `<base>/Kyoku` (only when the new folder does not exist yet) and returns the new path.
-pub fn migrate_folder(base: &Path) -> PathBuf {
-    let (old, new) = (base.join(OLD_DATA_FOLDER), base.join(DATA_FOLDER));
-    if old.is_dir() && !new.exists() {
-        let _ = std::fs::rename(&old, &new);
-    }
-    new
-}
 
 pub struct AppState {
     /// settings.json and playlists.json.
@@ -68,6 +57,8 @@ pub struct AppState {
     /// A newer library scan cancels an older one.
     pub scan_id: AtomicU64,
     pub prompt_seq: AtomicU64,
+    /// True when the dark interface is on right now (also in system mode): lets a system theme change be ignored when nothing changes.
+    pub night: AtomicBool,
     pub quitting: AtomicBool,
 }
 
@@ -91,6 +82,7 @@ impl AppState {
             awake: Mutex::default(),
             scan_id: AtomicU64::new(0),
             prompt_seq: AtomicU64::new(0),
+            night: AtomicBool::new(true),
             quitting: AtomicBool::new(false),
         }
     }

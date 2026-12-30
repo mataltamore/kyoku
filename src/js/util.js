@@ -44,7 +44,7 @@ export function el(tag, className, text) {
   return e;
 }
 
-// The generic cover: a plain disc
+// The generic cover: a small vinyl (see icons.note)
 function noteIcon() {
   const t = document.createElement('template');
   t.innerHTML = icons.note;

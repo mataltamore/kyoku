@@ -1,9 +1,9 @@
-//! settings.json: the music folder, background mode, theme, night mode and the metadata editing switch. Editable by hand while the app is off.
+//! settings.json: the music folder, background mode, theme, color mode (dark, light or system) and the metadata editing switch. Editable by hand while the app is off.
 
 use serde::{Deserialize, Serialize};
 use std::{fs, path::Path};
 
-/// Accent colors for Preferences > Choose a theme, in menu order (add a color here to add a theme).
+/// Accent colors for Preferences > Theme, in menu order (add a color here to add a theme).
 pub const THEMES: [(&str, &str); 6] = [
     ("green", "#4cd98a"),
     ("blue", "#3fb0ff"),
@@ -12,6 +12,27 @@ pub const THEMES: [(&str, &str); 6] = [
     ("yellow", "#f2cc4b"),
     ("orange", "#ff9f45"),
 ];
+
+/// Preferences > Mode: the choices, in menu order (name in settings.json, menu text).
+pub const MODES: [(&str, &str); 3] = [("dark", "Dark"), ("light", "Light"), ("system", "System default")];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    Dark,
+    Light,
+    /// Follows the Windows setting (and changes with it while the app runs).
+    System,
+}
+
+impl Mode {
+    pub fn name(self) -> &'static str {
+        match self {
+            Mode::Dark => "dark",
+            Mode::Light => "light",
+            Mode::System => "system",
+        }
+    }
+}
 
 /// The theme used until another one is chosen (also when settings.json names an unknown theme).
 pub const DEFAULT_THEME: &str = "green";
@@ -25,22 +46,31 @@ pub struct Settings {
     pub close_to_tray: bool,
     /// One of the names in `THEMES`.
     pub theme: String,
-    /// Preferences > Night mode: the dark interface (default) or, when off, the light one.
-    pub night_mode: bool,
-    /// File > Enable metadata editing: shows the Edit metadata entries (menu and right click). Off by default.
+    /// Preferences > Mode: "dark" (default), "light" or "system". Empty only in a file from an older version.
+    #[serde(default)]
+    pub mode: String,
+    /// The old on/off switch (`nightMode`). Only read, to carry the choice over; never written back.
+    #[serde(default, skip_serializing)]
+    night_mode: Option<bool>,
+    /// Preferences > Enable metadata editing: shows the Edit metadata entries (menu and right click). Off by default.
     pub metadata_editing: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { source_dir: String::new(), close_to_tray: false, theme: DEFAULT_THEME.into(), night_mode: true, metadata_editing: false }
+        Self { source_dir: String::new(), close_to_tray: false, theme: DEFAULT_THEME.into(), mode: Mode::Dark.name().into(), night_mode: None, metadata_editing: false }
     }
 }
 
 impl Settings {
     /// Reads the file. A missing or unreadable file gives the defaults (and is rewritten with them).
     pub fn load(path: &Path) -> Self {
-        let parsed = fs::read_to_string(path).ok().and_then(|text| serde_json::from_str(&text).ok());
+        let parsed: Option<Self> = fs::read_to_string(path).ok().and_then(|text| serde_json::from_str(&text).ok());
+        let parsed = parsed.map(|mut s| {
+            s.mode = s.mode().name().into(); // fills in the mode of an older file, or of an unknown name
+            s.night_mode = None;
+            s
+        });
         parsed.unwrap_or_else(|| {
             let defaults = Self::default();
             defaults.save(path);
@@ -54,6 +84,17 @@ impl Settings {
         }
         if let Ok(text) = serde_json::to_string_pretty(self) {
             let _ = fs::write(path, text);
+        }
+    }
+
+    /// The color mode. Dark when nothing valid is chosen, unless an older file switched night mode off.
+    pub fn mode(&self) -> Mode {
+        match self.mode.as_str() {
+            "dark" => Mode::Dark,
+            "light" => Mode::Light,
+            "system" => Mode::System,
+            _ if self.night_mode == Some(false) => Mode::Light,
+            _ => Mode::Dark,
         }
     }
 
@@ -83,12 +124,20 @@ mod tests {
     }
 
     #[test]
-    fn night_mode_is_on_by_default_and_when_the_key_is_missing() {
-        assert!(Settings::default().night_mode);
-        let old: Settings = serde_json::from_str(r#"{ "theme": "blue" }"#).unwrap();
-        assert!(old.night_mode);
+    fn dark_mode_is_the_default_and_the_old_night_mode_key_is_carried_over() {
+        assert_eq!(Settings::default().mode(), Mode::Dark);
+        let none: Settings = serde_json::from_str(r#"{ "theme": "blue" }"#).unwrap();
+        assert_eq!(none.mode(), Mode::Dark);
+        let night: Settings = serde_json::from_str(r#"{ "nightMode": true }"#).unwrap();
+        assert_eq!(night.mode(), Mode::Dark);
         let day: Settings = serde_json::from_str(r#"{ "nightMode": false }"#).unwrap();
-        assert!(!day.night_mode);
+        assert_eq!(day.mode(), Mode::Light);
+        let light: Settings = serde_json::from_str(r#"{ "mode": "light", "nightMode": true }"#).unwrap();
+        assert_eq!(light.mode(), Mode::Light);
+        let system: Settings = serde_json::from_str(r#"{ "mode": "system" }"#).unwrap();
+        assert_eq!(system.mode(), Mode::System);
+        let unknown: Settings = serde_json::from_str(r#"{ "mode": "purple" }"#).unwrap();
+        assert_eq!(unknown.mode(), Mode::Dark);
     }
 
     #[test]

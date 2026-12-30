@@ -2,6 +2,7 @@
 
 use crate::{
     app_icon,
+    settings::Mode,
     state::{lock, AppState},
 };
 use serde::Serialize;
@@ -21,13 +22,41 @@ fn window_theme(night: bool) -> Theme {
     if night { Theme::Dark } else { Theme::Light }
 }
 
-/// Night mode switched (or the app just started): window background (no flash while resizing), title bar and menus.
+/// True when the dark interface is wanted right now: Dark mode, or System default with Windows set to dark.
+pub fn is_night(app: &AppHandle) -> bool {
+    let mode = lock(&app.state::<AppState>().settings).mode();
+    match mode {
+        Mode::Dark => true,
+        Mode::Light => false,
+        Mode::System => crate::native_menus::system_is_dark()
+            .or_else(|| player(app).and_then(|w| w.theme().ok()).map(|t| t == Theme::Dark))
+            .unwrap_or(true),
+    }
+}
+
+/// The title bar theme a window is forced to; None lets it follow the system (System default).
+fn forced_theme(mode: Mode, night: bool) -> Option<Theme> {
+    (mode != Mode::System).then(|| window_theme(night))
+}
+
+/// Mode switched (or the app just started): window background (no flash while resizing), title bar and menus.
 pub fn apply_mode(app: &AppHandle) {
-    let night = lock(&app.state::<AppState>().settings).night_mode;
+    let mode = lock(&app.state::<AppState>().settings).mode();
+    let night = is_night(app);
+    app.state::<AppState>().night.store(night, std::sync::atomic::Ordering::SeqCst);
     crate::native_menus::apply(night);
     for win in app.webview_windows().values() {
         let _ = win.set_background_color(Some(background(night)));
-        let _ = win.set_theme(Some(window_theme(night)));
+        let _ = win.set_theme(forced_theme(mode, night));
+    }
+}
+
+/// Windows changed its own theme: with System default the app follows (nothing happens in the other modes).
+pub fn follow_system(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    let system = lock(&state.settings).mode() == Mode::System;
+    if system && is_night(app) != state.night.load(std::sync::atomic::Ordering::SeqCst) {
+        crate::menu::send_theme(app);
     }
 }
 
@@ -45,17 +74,18 @@ pub fn emit_player<S: Serialize + Clone>(app: &AppHandle, event: &str, payload: 
 /// Windows are created hidden: each one shows itself when it is ready.
 pub fn builder<'a>(app: &'a AppHandle, label: &str, page: &str, title: &str, width: f64, height: f64) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
     let state = app.state::<AppState>();
-    let (accent, theme, night) = {
+    let (accent, theme, mode) = {
         let settings = lock(&state.settings);
-        (settings.accent(), settings.theme_name(), settings.night_mode)
+        (settings.accent(), settings.theme_name(), settings.mode())
     };
+    let night = is_night(app);
     let make = || {
         WebviewWindowBuilder::new(app, label, WebviewUrl::App(page.into()))
             .data_directory(state.webview_dir.clone())
             .title(title)
             .inner_size(width, height)
             .background_color(background(night))
-            .theme(Some(window_theme(night)))
+            .theme(forced_theme(mode, night))
             .initialization_script(format!("window.__ACCENT__ = '{accent}'; window.__NIGHT__ = {night};"))
             .browser_accelerator_keys(false) // F5, Ctrl+F, Ctrl+P... belong to the app
             .visible(false)

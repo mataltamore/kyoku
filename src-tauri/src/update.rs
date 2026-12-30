@@ -5,7 +5,7 @@
 //! tauri.conf.json) and reports the tag of the latest release; the comparison and the messages are done here.
 //! Nothing is downloaded or installed: a newer version opens its release page in the browser.
 
-use crate::windows;
+use crate::{menu, windows};
 use tauri::{AppHandle, Wry};
 use tauri_plugin_dialog::{DialogExt, MessageDialogBuilder, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_opener::OpenerExt;
@@ -75,7 +75,7 @@ pub fn show_about(app: &AppHandle) {
     let Some(player) = windows::player(app) else { return };
     let built = windows::builder(app, "about", "about.html", "About Kyoku", 440.0, 250.0)
         .parent(&player)
-        .and_then(|b| Ok(b.resizable(false).minimizable(false).maximizable(false).build()?));
+        .and_then(|b| Ok(b.resizable(false).minimizable(false).maximizable(false).menu(menu::helper_window_menu(app)?).build()?));
     if let Ok(win) = built {
         windows::return_focus_on_close(app, &win);
         windows::center_over(&player, &win);

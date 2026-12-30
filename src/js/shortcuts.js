@@ -59,7 +59,6 @@ const GROUPS = [
       ['Minimize window (background mode only)', 'Ctrl+M'],
       ['Close window (background mode only)', 'Ctrl+W'],
       ['Exit', 'Ctrl+Q'],
-      ['Keyboard shortcuts', 'F1'],
     ],
   },
   {
@@ -105,10 +104,11 @@ const GROUPS = [
     ],
   },
   {
-    title: 'Any window',
+    title: 'Every window with a menu bar',
     rows: [
-      ['Close a helper window', 'Ctrl+W'],
-      ['Toggle developer tools (helper windows)', 'F12'],
+      ['Keyboard shortcuts', 'F1'],
+      ['Toggle developer tools', 'F12'],
+      ['Close the window (all except the player window)', 'Ctrl+W'],
     ],
   },
 ];
