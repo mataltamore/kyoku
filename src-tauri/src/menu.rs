@@ -6,7 +6,7 @@ use crate::{
     app_icon, editor, library, playlists, queue,
     settings::THEMES,
     state::{lock, AppState},
-    tray, update, windows,
+    shortcuts, tray, update, windows,
 };
 use serde::Serialize;
 use std::path::Path;
@@ -104,6 +104,8 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .item(&item(app, "view:search", "Advanced search", Some("CmdOrCtrl+Shift+F"))?)
         .build()?;
     let help = SubmenuBuilder::new(app, "Help")
+        .item(&item(app, "help:shortcuts", "Keyboard shortcuts", Some("F1"))?)
+        .separator()
         .item(&item(app, "help:about", "About Kyoku", None)?)
         .item(&item(app, "help:update", "Check for updates", None)?)
         .build()?;
@@ -366,6 +368,7 @@ async fn handle(app: &AppHandle, id: &str) {
             }
         }
         "file:devtools" => toggle_devtools(app),
+        "help:shortcuts" => shortcuts::open_window(app),
         "help:about" => update::show_about(app),
         "help:update" => update::start_check(app),
         "win:devtools" => {

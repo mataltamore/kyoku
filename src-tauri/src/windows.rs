@@ -118,7 +118,10 @@ pub fn center_over<R: Runtime>(parent: &WebviewWindow<R>, win: &WebviewWindow<R>
 }
 
 pub fn show_modal(parent: &WebviewWindow, win: &WebviewWindow) {
-    if win.is_visible().unwrap_or(false) {
+    // Only a window that exists and is still hidden gets shown. If it is already visible, or already closed
+    // (is_visible() returns an error then), do nothing: disabling the parent for a window that is gone would
+    // leave the parent disabled forever (the "frozen window" bug).
+    if !matches!(win.is_visible(), Ok(false)) {
         return;
     }
     center_over(parent, win);

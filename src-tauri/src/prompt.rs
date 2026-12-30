@@ -76,10 +76,14 @@ pub async fn ask(app: &AppHandle, parent: &WebviewWindow, spec: Spec) -> Option<
     };
 
     // The page asks for the exact height, then the window is shown. If the page never reports, show it anyway.
-    let (fallback_win, fallback_parent) = (win.clone(), parent.clone());
+    let (fallback_app, fallback_label, fallback_parent) = (app.clone(), label.clone(), parent.clone());
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(Duration::from_millis(1500)).await;
-        windows::show_modal(&fallback_parent, &fallback_win);
+        // The prompt may have been answered and closed during these 1.5 seconds: then there is nothing to show
+        let still_open = lock(&fallback_app.state::<AppState>().prompts).contains_key(&fallback_label);
+        if let (true, Some(win)) = (still_open, fallback_app.get_webview_window(&fallback_label)) {
+            windows::show_modal(&fallback_parent, &win);
+        }
     });
 
     let (parent_for_close, app_for_close, label_for_close) = (parent.clone(), app.clone(), label.clone());
@@ -90,6 +94,7 @@ pub async fn ask(app: &AppHandle, parent: &WebviewWindow, spec: Spec) -> Option<
         }
         WindowEvent::Destroyed => {
             lock(&app_for_close.state::<AppState>().prompts).remove(&label_for_close); // dropping the sender answers None
+            windows::end_modal(&parent_for_close); // safety net: the parent can never stay disabled
             let _ = parent_for_close.set_focus();
         }
         _ => {}

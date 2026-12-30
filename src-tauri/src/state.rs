@@ -29,7 +29,19 @@ pub struct QueueItem {
 
 /// Name of the folder that holds the app's files, both the settings/playlists (in the roaming app data folder on
 /// Windows) and the web view's own storage (in the local app data folder).
-pub const DATA_FOLDER: &str = "Kyoku Config";
+pub const DATA_FOLDER: &str = "Kyoku";
+
+/// The folder name used by earlier versions. Its content is moved to `DATA_FOLDER` on the first start.
+pub const OLD_DATA_FOLDER: &str = "Kyoku Config";
+
+/// Moves `<base>/Kyoku Config` to `<base>/Kyoku` (only when the new folder does not exist yet) and returns the new path.
+pub fn migrate_folder(base: &Path) -> PathBuf {
+    let (old, new) = (base.join(OLD_DATA_FOLDER), base.join(DATA_FOLDER));
+    if old.is_dir() && !new.exists() {
+        let _ = std::fs::rename(&old, &new);
+    }
+    new
+}
 
 pub struct AppState {
     /// settings.json and playlists.json.

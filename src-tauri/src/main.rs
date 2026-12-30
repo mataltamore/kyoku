@@ -22,6 +22,7 @@ mod prompt;
 mod protocol;
 mod queue;
 mod settings;
+mod shortcuts;
 mod state;
 mod tags;
 mod tray;
@@ -71,7 +72,7 @@ fn main() {
     protocol::register(builder)
         .setup(|app| {
             let paths = app.path();
-            app.manage(AppState::new(paths.data_dir()?.join(state::DATA_FOLDER), paths.local_data_dir()?.join(state::DATA_FOLDER)));
+            app.manage(AppState::new(state::migrate_folder(&paths.data_dir()?), state::migrate_folder(&paths.local_data_dir()?)));
             create_player_window(app.handle())?;
             windows::apply_mode(app.handle()); // after the window exists: the menus then follow night mode, not the system theme
             tray::update(app.handle());
