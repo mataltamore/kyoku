@@ -25,12 +25,14 @@ import {
   move,
   selectFirst,
   selectLast,
+  getCollection,
 } from './library.js';
 import { initSearch, handleSearchKey, onViewChanged as searchViewChanged } from './search.js';
 import { initCollections, refresh as refreshCollections, closeCollection, reopenCollection, gridShown } from './collections.js';
 import {
   initOrder,
   play,
+  playFromHere,
   step,
   toggleShuffle,
   cycleLoop,
@@ -41,6 +43,9 @@ import {
 } from './order.js';
 
 const $ = (id) => document.getElementById(id);
+
+// Playing a song of the list: in an opened album or playlist the rest of it follows (replacing the queue), otherwise just that song
+const playFromList = (i) => (getCollection() ? playFromHere(i) : play(i));
 
 // ---------- Playlist notifications ----------
 // A short message in the library header, shown when a playlist gains songs or is created
@@ -84,7 +89,7 @@ document.addEventListener('keydown', (e) => {
       selectLast();
       break;
     case 'Enter':
-      if (!e.repeat && selected >= 0) play(selected);
+      if (!e.repeat && selected >= 0) playFromList(selected);
       break;
     case 'KeyS':
       if (!e.repeat) toggleShuffle();
@@ -124,7 +129,7 @@ document.addEventListener('keydown', (e) => {
     case 'Space':
       if (!e.repeat) {
         if (hasTrack()) toggle();
-        else if (selected >= 0 && !gridShown()) play(selected);
+        else if (selected >= 0 && !gridShown()) playFromList(selected);
       }
       break;
     default:
@@ -230,7 +235,7 @@ api.playlistsList().then(toastPlaylistChanges);
 api.onPlaylists(toastPlaylistChanges);
 initCollections();
 initLibrary({
-  onPlay: play,
+  onPlay: playFromList,
   onReset: resetOrder,
   onSourceChanged: clearQueue,
   onViewChanged: (view) => {

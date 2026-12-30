@@ -17,6 +17,7 @@ let playing = -1,
 let shuffle = false,
   loop = 'off'; // loop: off | all | one. Shuffle and repeat exclude each other.
 const played = new Set(); // songs already played in the current shuffle round
+let run = false; // a playlist or album is playing (its songs are in the queue): when they are over, playback stops
 const history = []; // previously played songs { i, queued }, for Previous (shuffle, and playlists / the queue)
 
 const snap = (t) => ({ path: t.path, title: t.title, artist: t.artist, duration: t.duration });
@@ -30,7 +31,10 @@ export function play(i, fromHistory = false, fromQueue = false) {
   }
   playing = i;
   playingFromQueue = fromQueue;
-  if (!fromQueue) anchor = i;
+  if (!fromQueue) {
+    anchor = i;
+    run = false; // a song of the plain list: the list goes on after it
+  }
   if (shuffle) played.add(i);
   setPlayingIndex(i);
   select(i);
@@ -50,6 +54,18 @@ function pickRandom() {
 }
 
 // Next/previous follow the current order (filter + sort); queued songs come first
+// A song clicked in an opened album or playlist: the queue is replaced by the songs after it (in the order shown)
+// and it starts. Counted as played from the queue, so the album or playlist is not repeated when the queue ends.
+export function playFromHere(i) {
+  const shown = getView();
+  const at = shown.indexOf(i);
+  if (at < 0) return play(i);
+  queue = shown.slice(at + 1).map((j) => snap(getTrack(j)));
+  syncQueue();
+  run = true;
+  play(i, false, true);
+}
+
 export function step(delta) {
   if (delta > 0) {
     const queued = dequeueNext();
@@ -59,6 +75,7 @@ export function step(delta) {
     }
   }
   if (playing < 0) return;
+  if (delta > 0 && run && playingFromQueue) return; // the playlist or album is over: nothing plays next
   if (delta < 0 && playingFromQueue) {
     // A playlist (or the queue) is playing: Previous is the song played before. The song we leave goes back to the
     // front of the queue, so Next plays it again.
@@ -113,6 +130,7 @@ export function cycleLoop() {
 export function resetOrder() {
   playing = anchor = -1;
   playingFromQueue = false;
+  run = false;
   played.clear();
   history.length = 0;
 }
@@ -171,7 +189,10 @@ export function playPaths(paths, mode) {
       [items[n], items[k]] = [items[k], items[n]];
     }
   }
-  if (mode !== 'queue') queue = [];
+  if (mode !== 'queue') {
+    queue = [];
+    run = true;
+  }
   for (const i of items) queue.push(snap(getTrack(i)));
   if (mode === 'queue') {
     syncQueue();
