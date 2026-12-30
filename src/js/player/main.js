@@ -26,7 +26,8 @@ import {
   selectFirst,
   selectLast,
 } from './library.js';
-import { initSearch, handleSearchKey, onViewChanged } from './search.js';
+import { initSearch, handleSearchKey, onViewChanged as searchViewChanged } from './search.js';
+import { initCollections, refresh as refreshCollections, closeCollection, gridShown } from './collections.js';
 import {
   initOrder,
   play,
@@ -62,8 +63,14 @@ document.addEventListener('keydown', (e) => {
   if (handleSearchKey(e)) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
 
+  // Albums / Playlists view with nothing opened: no song list is on screen, so its keys do nothing
+  if (gridShown() && ['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', 'KeyQ'].includes(e.code)) return;
+
   const selected = getSelected();
   switch (e.code) {
+    case 'Escape': // back from an opened album / playlist
+      if (!closeCollection()) return;
+      break;
     case 'ArrowDown':
       move(1);
       break;
@@ -117,7 +124,7 @@ document.addEventListener('keydown', (e) => {
     case 'Space':
       if (!e.repeat) {
         if (hasTrack()) toggle();
-        else if (selected >= 0) play(selected);
+        else if (selected >= 0 && !gridShown()) play(selected);
       }
       break;
     default:
@@ -208,9 +215,13 @@ initPlayer({
 initOrder();
 api.playlistsList().then(toastPlaylistChanges);
 api.onPlaylists(toastPlaylistChanges);
+initCollections();
 initLibrary({
   onPlay: play,
   onReset: resetOrder,
   onSourceChanged: clearQueue,
-  onViewChanged,
+  onViewChanged: (view) => {
+    searchViewChanged(view);
+    refreshCollections(); // the Albums / Playlists cards
+  },
 });

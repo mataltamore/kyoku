@@ -149,7 +149,7 @@ export function refreshQueued(path, track) {
 
 // Playing a playlist puts its songs in the queue: mode 'play' replaces the queue and starts,
 // 'shuffle' does the same in random order, 'queue' only appends.
-function playPlaylist({ paths, mode }) {
+export function playPaths(paths, mode) {
   const byPath = trackIndexByPath();
   const items = paths.map((p) => byPath.get(p)).filter((i) => i !== undefined);
   if (!items.length) return;
@@ -187,7 +187,7 @@ export function initOrder() {
     }
     syncQueue();
   });
-  api.onPlaylistPlay(playPlaylist);
+  api.onPlaylistPlay(({ paths, mode }) => playPaths(paths, mode));
   $('queue-count').onclick = () => api.openQueue();
   setModes({ shuffle, loop });
 }

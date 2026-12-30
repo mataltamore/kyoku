@@ -30,6 +30,7 @@ const GROUPS = [
       ['Add the selected song to the queue', 'Q'],
       ['Show / hide song details', 'D'],
       ['Search', 'Ctrl+F'],
+      ['Back from an opened album or playlist', 'Esc'],
     ],
   },
   {

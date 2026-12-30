@@ -43,6 +43,11 @@ export const api = {
   showRowMenu: (file) => invoke('show_row_menu', { file }),
   onAdvancedSearch: on('search:advanced'),
 
+  // ---- player window: what the main window shows (Preferences > Library view): songs | albums | playlists
+  libraryView: () => invoke('library_view'),
+  onLibraryView: on('library:view'),
+  playlistsSongs: () => invoke('playlists_songs'),
+
   // ---- player window: metadata editor coordination (the file is released while its tags are rewritten)
   onRelease: on('player:release'),
   onTrackUpdated: on('track:updated'),

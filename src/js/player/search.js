@@ -31,7 +31,7 @@ export function focusSearch() {
 // ---------- Sorting (column headers) ----------
 const headers = [...document.querySelectorAll('.row.head [data-sort]')];
 
-function paintSort() {
+export function paintSort() {
   const first = getFilter().sorts[0];
   for (const h of headers) {
     h.classList.toggle('asc', !!first && h.dataset.sort === first.key && first.dir === 1);

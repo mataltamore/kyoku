@@ -34,6 +34,9 @@ impl Mode {
     }
 }
 
+/// Preferences > Library view: what the main window shows (name in settings.json, menu text). The first one is the default.
+pub const LIBRARY_VIEWS: [(&str, &str); 3] = [("songs", "Songs"), ("albums", "Albums"), ("playlists", "Playlists")];
+
 /// The theme used until another one is chosen (also when settings.json names an unknown theme).
 pub const DEFAULT_THEME: &str = "green";
 
@@ -52,13 +55,15 @@ pub struct Settings {
     /// The old on/off switch (`nightMode`). Only read, to carry the choice over; never written back.
     #[serde(default, skip_serializing)]
     night_mode: Option<bool>,
+    /// Preferences > Library view: "songs" (the list, default), "albums" or "playlists" (covers to open).
+    pub library_view: String,
     /// Preferences > Enable metadata editing: shows the Edit metadata entries (menu and right click). Off by default.
     pub metadata_editing: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { source_dir: String::new(), close_to_tray: false, theme: DEFAULT_THEME.into(), mode: Mode::Dark.name().into(), night_mode: None, metadata_editing: false }
+        Self { source_dir: String::new(), close_to_tray: false, theme: DEFAULT_THEME.into(), mode: Mode::Dark.name().into(), night_mode: None, library_view: LIBRARY_VIEWS[0].0.into(), metadata_editing: false }
     }
 }
 
@@ -96,6 +101,11 @@ impl Settings {
             _ if self.night_mode == Some(false) => Mode::Light,
             _ => Mode::Dark,
         }
+    }
+
+    /// The library view, or "songs" when settings.json names an unknown one.
+    pub fn library_view(&self) -> &'static str {
+        LIBRARY_VIEWS.iter().find(|(name, _)| *name == self.library_view).map_or(LIBRARY_VIEWS[0].0, |v| v.0)
     }
 
     /// The selected theme, or the default one when settings.json names an unknown theme.
@@ -138,6 +148,17 @@ mod tests {
         assert_eq!(system.mode(), Mode::System);
         let unknown: Settings = serde_json::from_str(r#"{ "mode": "purple" }"#).unwrap();
         assert_eq!(unknown.mode(), Mode::Dark);
+    }
+
+    #[test]
+    fn songs_is_the_default_library_view_and_unknown_names_fall_back_to_it() {
+        assert_eq!(Settings::default().library_view(), "songs");
+        let old: Settings = serde_json::from_str(r#"{ "theme": "blue" }"#).unwrap();
+        assert_eq!(old.library_view(), "songs");
+        let albums: Settings = serde_json::from_str(r#"{ "libraryView": "albums" }"#).unwrap();
+        assert_eq!(albums.library_view(), "albums");
+        let unknown: Settings = serde_json::from_str(r#"{ "libraryView": "grid" }"#).unwrap();
+        assert_eq!(unknown.library_view(), "songs");
     }
 
     #[test]

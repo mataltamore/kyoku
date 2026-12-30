@@ -4,7 +4,7 @@
 
 use crate::{
     app_icon, editor, library, playlists, queue,
-    settings::{MODES, THEMES},
+    settings::{LIBRARY_VIEWS, MODES, THEMES},
     state::{lock, AppState},
     shortcuts, tray, update, windows,
 };
@@ -30,6 +30,7 @@ pub struct MenuHandles {
     close: Item,
     themes: Vec<(&'static str, CheckMenuItem<Wry>)>,
     modes: Vec<(&'static str, CheckMenuItem<Wry>)>,
+    views: Vec<(&'static str, CheckMenuItem<Wry>)>,
 }
 
 fn item(app: &AppHandle, id: &str, text: &str, accelerator: Option<&str>) -> tauri::Result<Item> {
@@ -45,9 +46,9 @@ const EDIT_ID: &str = "file:edit";
 /// Builds the menu bar and remembers the items that change later.
 pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let state = app.state::<AppState>();
-    let (background, theme, editing, mode) = {
+    let (background, theme, editing, mode, library_view) = {
         let settings = lock(&state.settings);
-        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing, settings.mode().name())
+        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing, settings.mode().name(), settings.library_view())
     };
 
     // File > Edit metadata: only in the menu while metadata editing is switched on, enabled only while a row is selected
@@ -84,6 +85,15 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         mode_menu = mode_menu.item(mode_item);
     }
     let mode_menu = mode_menu.build()?;
+    let views: Vec<(&'static str, CheckMenuItem<Wry>)> = LIBRARY_VIEWS
+        .iter()
+        .map(|(name, label)| CheckMenuItem::with_id(app, format!("libview:{name}"), *label, true, *name == library_view, None::<&str>).map(|i| (*name, i)))
+        .collect::<tauri::Result<_>>()?;
+    let mut view_menu = SubmenuBuilder::new(app, "Library view");
+    for (_, view_item) in &views {
+        view_menu = view_menu.item(view_item);
+    }
+    let view_menu = view_menu.build()?;
 
     let mut file = SubmenuBuilder::new(app, "File")
         .item(&item(app, "file:source", "Change source", Some("CmdOrCtrl+O"))?)
@@ -106,16 +116,17 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .item(&item(app, "view:search", "Advanced search", Some("CmdOrCtrl+Shift+F"))?)
         .build()?;
     let help = help_menu(app)?;
-    // Appearance first (mode, theme), then the two switches (tray, metadata editing)
+    // Appearance first (mode, theme, library view), then the two switches (tray, metadata editing)
     let preferences = SubmenuBuilder::new(app, "Preferences")
         .item(&mode_menu)
         .item(&theme_menu)
+        .item(&view_menu)
         .separator()
         .item(&background_item)
         .item(&metadata_check)
         .build()?;
 
-    *lock(&state.menu) = Some(MenuHandles { edit, file: file.clone(), metadata_check, queue, playlists, background: background_item, minimize, close, themes, modes });
+    *lock(&state.menu) = Some(MenuHandles { edit, file: file.clone(), metadata_check, queue, playlists, background: background_item, minimize, close, themes, modes, views });
     MenuBuilder::new(app).item(&file).item(&view).item(&preferences).item(&help).build()
 }
 
@@ -164,11 +175,14 @@ pub fn refresh_counts(app: &AppHandle) {
 /// Tray switch, File > Minimize / Close window, theme and color mode check marks, metadata editing switch.
 fn refresh_settings(app: &AppHandle) {
     let state = app.state::<AppState>();
-    let (background, theme, editing, mode) = {
+    let (background, theme, editing, mode, library_view) = {
         let settings = lock(&state.settings);
-        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing, settings.mode().name())
+        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing, settings.mode().name(), settings.library_view())
     };
     if let Some(handles) = handles(app) {
+        for (name, view_item) in &handles.views {
+            let _ = view_item.set_checked(*name == library_view);
+        }
         for (name, mode_item) in &handles.modes {
             let _ = mode_item.set_checked(*name == mode);
         }
@@ -274,6 +288,28 @@ fn set_mode(app: &AppHandle, name: &str) {
     refresh_settings(app);
 }
 
+/// Tells the player window what the main window shows (songs, albums or playlists).
+fn send_library_view(app: &AppHandle) {
+    let view = lock(&app.state::<AppState>().settings).library_view();
+    windows::emit_player(app, "library:view", view);
+}
+
+/// The player window asks at start: what the main window shows.
+#[tauri::command]
+pub fn library_view(app: AppHandle) -> &'static str {
+    lock(&app.state::<AppState>().settings).library_view()
+}
+
+/// Preferences > Library view: songs (the list), albums or playlists (covers to open).
+fn set_library_view(app: &AppHandle, name: &str) {
+    let Some((name, _)) = LIBRARY_VIEWS.iter().find(|(n, _)| *n == name) else { return };
+    let state = app.state::<AppState>();
+    lock(&state.settings).library_view = (*name).into();
+    state.save_settings();
+    send_library_view(app);
+    refresh_settings(app);
+}
+
 /// File > Reload player: re-reads settings and playlists, then the library.
 fn reload_player(app: &AppHandle) {
     let state = app.state::<AppState>();
@@ -284,6 +320,7 @@ fn reload_player(app: &AppHandle) {
     refresh_settings(app);
     send_theme(app);
     playlists::broadcast(app);
+    send_library_view(app);
     windows::emit_player(app, "library:reload", ());
 }
 
@@ -401,6 +438,8 @@ async fn handle(app: &AppHandle, id: &str) {
                 set_theme(app, name);
             } else if let Some(name) = other.strip_prefix("mode:") {
                 set_mode(app, name);
+            } else if let Some(name) = other.strip_prefix("libview:") {
+                set_library_view(app, name);
             }
         }
     }

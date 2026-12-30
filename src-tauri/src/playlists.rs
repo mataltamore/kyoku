@@ -95,6 +95,25 @@ pub fn playlists_list(app: AppHandle) -> Vec<crate::playlist_store::Summary> {
     lock(&app.state::<AppState>().playlists).list()
 }
 
+/// A playlist with the paths of its songs (no tags read): what the player window needs for the Playlists view.
+#[derive(Serialize)]
+pub struct PlaylistSongs {
+    id: String,
+    name: String,
+    songs: Vec<String>,
+}
+
+#[tauri::command]
+pub fn playlists_songs(app: AppHandle) -> Vec<PlaylistSongs> {
+    let state = app.state::<AppState>();
+    let store = lock(&state.playlists);
+    store
+        .list()
+        .into_iter()
+        .filter_map(|s| store.get(&s.id).map(|p| PlaylistSongs { id: p.id.clone(), name: p.name.clone(), songs: p.songs.clone() }))
+        .collect()
+}
+
 #[tauri::command]
 pub async fn playlist_get(app: AppHandle, id: String) -> Option<PlaylistView> {
     let (name, songs) = {
