@@ -133,6 +133,17 @@ document.addEventListener('keydown', (e) => {
   e.preventDefault();
 });
 
+// ---------- Mouse ----------
+// The back button of the mouse (button 3) goes back from an opened album or playlist, like Esc.
+// The forward button (4) and the press of both are kept away from the web view (it would try to navigate in its history).
+document.addEventListener('mousedown', (e) => {
+  if (e.button === 3 || e.button === 4) e.preventDefault();
+});
+document.addEventListener('mouseup', (e) => {
+  if (e.button === 3 && closeCollection()) e.preventDefault();
+  else if (e.button === 4) e.preventDefault();
+});
+
 // ---------- Metadata editor coordination ----------
 // While a file's tags are rewritten the player lets go of it, then continues from the same position
 let released = null;

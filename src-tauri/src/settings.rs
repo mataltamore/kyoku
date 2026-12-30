@@ -34,7 +34,7 @@ impl Mode {
     }
 }
 
-/// Preferences > Library view: what the main window shows (name in settings.json, menu text). The first one is the default.
+/// View > Show library: what the main window shows (name in settings.json, menu text). The first one is the default.
 pub const LIBRARY_VIEWS: [(&str, &str); 3] = [("songs", "Songs"), ("albums", "Albums"), ("playlists", "Playlists")];
 
 /// The theme used until another one is chosen (also when settings.json names an unknown theme).
@@ -55,7 +55,7 @@ pub struct Settings {
     /// The old on/off switch (`nightMode`). Only read, to carry the choice over; never written back.
     #[serde(default, skip_serializing)]
     night_mode: Option<bool>,
-    /// Preferences > Library view: "songs" (the list, default), "albums" or "playlists" (covers to open).
+    /// View > Show library: "songs" (the list, default), "albums" or "playlists" (covers to open).
     pub library_view: String,
     /// Preferences > Enable metadata editing: shows the Edit metadata entries (menu and right click). Off by default.
     pub metadata_editing: bool,

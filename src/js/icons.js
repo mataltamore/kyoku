@@ -25,6 +25,7 @@ export const icons = {
   sliders: stroked(
     '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
   ),
+  back: stroked('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
   plus: stroked('<path d="M12 5v14M5 12h14"/>'),
   chevron: stroked('<path d="M6 9l6 6 6-6"/>'),
   search: stroked('<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>'),

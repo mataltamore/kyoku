@@ -43,7 +43,7 @@ export const api = {
   showRowMenu: (file) => invoke('show_row_menu', { file }),
   onAdvancedSearch: on('search:advanced'),
 
-  // ---- player window: what the main window shows (Preferences > Library view): songs | albums | playlists
+  // ---- player window: what the main window shows (View > Show library): songs | albums | playlists
   libraryView: () => invoke('library_view'),
   onLibraryView: on('library:view'),
   playlistsSongs: () => invoke('playlists_songs'),

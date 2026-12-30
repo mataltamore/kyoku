@@ -7,7 +7,7 @@ import { fmt, el, keepFocusOffButtons, showCover, flashButton } from './util.js'
 import { icons } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
-let lists = []; // [{ id, name, count }]
+let lists = []; // [{ id, name, count, first }] (first = path of the first song)
 let current = null; // { id, name, tracks: [{ path, title, artist, duration, missing }] }
 let selectedId = null;
 let loadToken = 0;
@@ -25,7 +25,9 @@ function renderSide() {
   lists.forEach((l, i) => {
     const row = el('div', 'pl-item' + (l.id === selectedId ? ' selected' : ''));
     row.title = `${l.name}\nDrag to change the order`;
-    row.append(el('span', 'pl-name', l.name), el('span', 'pl-count', l.count));
+    const cover = el('div', 'r-cover pl-cover');
+    showCover(cover, l.first ? coverUrl(l.first) : ''); // the cover of the first song (the vinyl without one)
+    row.append(cover, el('span', 'pl-name', l.name), el('span', 'pl-count', l.count));
     row.onclick = () => select(l.id);
     row.onpointerdown = (e) => startDrag(e, row, i, $('pl-list'), dropPlaylist);
     frag.appendChild(row);
@@ -261,7 +263,7 @@ async function refresh() {
 function select(id) {
   if (id === selectedId) return;
   selectedId = id;
-  renderSide();
+  lists.forEach((l, i) => $('pl-list').children[i]?.classList.toggle('selected', l.id === id));
   loadCurrent();
 }
 

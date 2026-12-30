@@ -219,10 +219,12 @@ svg {
   display: none;
 }
 #collection-back {
-  width: auto;
+  width: 32px;
   height: 28px;
-  padding: 0 12px;
-  white-space: nowrap;
+  flex: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
 }
 #collection-title {
   min-width: 0;

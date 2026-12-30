@@ -43,10 +43,9 @@
 }
 .pl-item {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px var(--pad);
+  align-items: center;
+  gap: 10px;
+  padding: 8px var(--pad);
   border-bottom: 1px solid var(--line);
   user-select: none;
   transition: background 0.12s;
@@ -58,7 +57,13 @@
   background: var(--active);
   box-shadow: inset 2px 0 0 var(--accent);
 }
+.pl-cover {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
 .pl-name {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -238,4 +243,11 @@ body.pl-dragging * {
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
+}
+
+/* Covers must not start the browser's own image drag: the rows are dragged with pointer events */
+#pl-list img,
+#pl-songs img {
+  pointer-events: none;
+  -webkit-user-drag: none;
 }

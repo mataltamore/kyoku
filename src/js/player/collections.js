@@ -1,4 +1,4 @@
-// The Albums and Playlists views (Preferences > Library view): the main window shows cards with the cover of the
+// The Albums and Playlists views (View > Show library): the main window shows cards with the cover of the
 // first song of each album / playlist instead of the list of songs. A click opens one: the same song list as
 // always, limited to that album or playlist (library.js `collection`), with a bar to go back.
 // The albums are made from the songs the search finds (`view`); the playlists come from the app.
@@ -151,7 +151,7 @@ function draw() {
 function open(c) {
   savedSorts = getFilter().sorts.map((s) => ({ ...s }));
   $('collection-title').textContent = c.name;
-  $('collection-back').textContent = `\u2190 ${mode === 'albums' ? 'Albums' : 'Playlists'}`;
+  $('collection-back').title = `Back to ${mode === 'albums' ? 'Albums' : 'Playlists'} (Esc)`;
   // an album in track order, a playlist in its own order (no sort levels)
   const sorts = c.kind === 'album' ? [{ key: 'track', dir: 1 }, { key: 'title', dir: 1 }] : [];
   setCollection({ kind: c.kind, id: c.id, name: c.name, paths: c.paths }, sorts);
@@ -196,6 +196,7 @@ async function reloadPlaylists() {
 }
 
 export function initCollections() {
+  $('collection-back').innerHTML = icons.back;
   $('collection-back').onclick = closeCollection;
   api.onLibraryView(setMode);
   api.onPlaylists(reloadPlaylists);
