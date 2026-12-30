@@ -20,6 +20,7 @@ const norm = (s) =>
 let mode = 'songs'; // songs | albums | playlists
 let playlists = []; // [{ id, name, songs: [path] }]
 let savedSorts = null; // the sort levels to restore when an album / playlist is closed
+let lastClosed = null; // { kind, id } of the album / playlist closed with the back button: the forward button opens it again
 let frame = 0;
 
 // Covers are requested only for cards scrolled into view
@@ -109,6 +110,13 @@ function card(c) {
   box.title = `${c.name}\n${c.sub}`;
   box.append(art, title, sub);
   box.onclick = () => open(c);
+  box.tabIndex = 0; // reachable with Tab; Enter or Space opens it
+  box.onkeydown = (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.stopPropagation(); // Space must not toggle the playback here
+    e.preventDefault();
+    open(c);
+  };
   return box;
 }
 
@@ -162,7 +170,9 @@ function open(c) {
 
 // Returns false when nothing was open
 export function closeCollection() {
-  if (!getCollection()) return false;
+  const open = getCollection();
+  if (!open) return false;
+  lastClosed = { kind: open.kind, id: open.id };
   setCollection(null, savedSorts ?? [{ key: 'title', dir: 1 }]);
   savedSorts = null;
   paintSort();
@@ -171,9 +181,21 @@ export function closeCollection() {
   return true;
 }
 
+// Mouse forward button: opens again what the back button closed. Returns false when there is nothing to open.
+export function reopenCollection() {
+  if (!lastClosed || getCollection() || !gridShown()) return false;
+  const list = mode === 'albums' ? albumsOfView() : playlistsOfView();
+  const again = list.find((c) => c.kind === lastClosed.kind && c.id === lastClosed.id);
+  lastClosed = null;
+  if (!again) return false;
+  open(again);
+  return true;
+}
+
 function setMode(name) {
   if (name === mode) return;
   closeCollection();
+  lastClosed = null; // another view: nothing to go forward to
   mode = name;
   syncScreen();
   refresh();

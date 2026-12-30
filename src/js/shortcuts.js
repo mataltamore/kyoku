@@ -31,6 +31,7 @@ const GROUPS = [
       ['Show / hide song details', 'D'],
       ['Search', 'Ctrl+F'],
       ['Back from an opened album or playlist', 'Esc / Mouse back button'],
+      ['Open again the album or playlist you went back from', 'Mouse forward button'],
     ],
   },
   {

@@ -33,6 +33,20 @@ function reportPlaying() {
   api.setPlaying(playing);
 }
 
+// The aside is shown by a song and can be hidden with its close button, but only while nothing plays
+const isPlaying = () => hasTrack() && !audio.paused && !audio.ended && !audio.error;
+const syncClose = () => ($('player-close').hidden = isPlaying());
+function showPlayer() {
+  $('player').hidden = false;
+  $('app').classList.add('has-player');
+  syncClose();
+}
+function hidePlayer() {
+  if (isPlaying()) return;
+  $('player').hidden = true;
+  $('app').classList.remove('has-player');
+}
+
 // ---------- Volume (remembered between runs) ----------
 const VOL_KEY = 'kyoku.volume';
 let volume = 1,
@@ -197,6 +211,7 @@ export function release(file) {
   audio.pause();
   audio.removeAttribute('src');
   audio.load();
+  syncClose();
   return state;
 }
 
@@ -224,6 +239,8 @@ export function initPlayer(h) {
   };
   $('vol').addEventListener('change', () => $('vol').blur());
 
+  $('player-close').innerHTML = icons.close;
+  $('player-close').onclick = hidePlayer;
   $('toggle').onclick = toggle;
   $('details-toggle').onclick = toggleDetails;
   $('prev').onclick = () => handlers.onPrev();
@@ -245,12 +262,14 @@ export function initPlayer(h) {
   });
 
   audio.onplay = () => {
+    showPlayer(); // also when a paused song is resumed after the aside was hidden
     $('toggle').innerHTML = icons.pause;
     $('toggle').title = 'Pause (Space)';
     publishStatus(true);
     reportPlaying();
   };
   audio.onpause = () => {
+    syncClose();
     $('toggle').innerHTML = icons.play;
     $('toggle').title = 'Play (Space)';
     publishStatus(true);
@@ -258,6 +277,7 @@ export function initPlayer(h) {
   };
   audio.onerror = reportPlaying;
   audio.onended = () => {
+    syncClose();
     reportPlaying();
     handlers.onEnded();
   };
@@ -286,7 +306,7 @@ export async function loadTrack(track, { startAt = 0, autoplay = true } = {}) {
   currentPath = track.path;
   currentTrack = track;
   metaDuration = track.duration;
-  $('player').hidden = false;
+  showPlayer();
   $('title').textContent = track.title;
   $('artist').textContent = track.artist;
   $('meta-side').replaceChildren(...sideItems(track, track.duration));

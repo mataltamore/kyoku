@@ -27,7 +27,7 @@ import {
   selectLast,
 } from './library.js';
 import { initSearch, handleSearchKey, onViewChanged as searchViewChanged } from './search.js';
-import { initCollections, refresh as refreshCollections, closeCollection, gridShown } from './collections.js';
+import { initCollections, refresh as refreshCollections, closeCollection, reopenCollection, gridShown } from './collections.js';
 import {
   initOrder,
   play,
@@ -134,14 +134,16 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------- Mouse ----------
-// The back button of the mouse (button 3) goes back from an opened album or playlist, like Esc.
-// The forward button (4) and the press of both are kept away from the web view (it would try to navigate in its history).
+// The back button of the mouse (button 3) goes back from an opened album or playlist, like Esc; the forward button (4)
+// opens it again. Both are kept away from the web view (it would try to navigate in its history).
 document.addEventListener('mousedown', (e) => {
   if (e.button === 3 || e.button === 4) e.preventDefault();
 });
 document.addEventListener('mouseup', (e) => {
-  if (e.button === 3 && closeCollection()) e.preventDefault();
-  else if (e.button === 4) e.preventDefault();
+  if (e.button === 3) closeCollection();
+  else if (e.button === 4) reopenCollection();
+  else return;
+  e.preventDefault();
 });
 
 // ---------- Metadata editor coordination ----------

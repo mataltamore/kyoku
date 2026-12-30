@@ -15,7 +15,7 @@
   --head-h: 36px;
   --player-w: 340px;
   --viz-h: 80px;
-  --cols: var(--cover) 2fr 1.5fr 1.5fr 64px 56px; /* cover title artist album time track (wide: + genre, year) */
+  --cols: var(--cover) minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) 56px 64px 56px; /* cover title artist album genre track time year */
 }
 
 /* Light interface (Preferences > Mode > Light mode, or System default with a light Windows): same layout, light palette. theme.js sets data-mode on <html>. */
@@ -264,19 +264,22 @@ svg {
   position: relative;
 }
 .card-cover {
+  position: relative;
   aspect-ratio: 1;
   background: var(--panel);
   border: 1px solid var(--line);
   display: grid;
   place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr); /* a definite track: the % size of the icon needs it */
   color: var(--muted);
   overflow: hidden;
   transition: border-color 0.12s;
 }
 .card-cover svg {
-  width: 88%;
-  height: auto;
-  aspect-ratio: 1;
+  position: absolute;
+  inset: 12.5%;
+  width: 75%;
+  height: 75%;
 }
 .card-cover img {
   width: 100%;
@@ -284,8 +287,15 @@ svg {
   object-fit: cover;
   display: block;
 }
-.card:hover .card-cover {
+/* Hover / keyboard focus: a 3px accent frame (the 1px border plus a 2px outline drawn just inside it, over the image) */
+.card:hover .card-cover,
+.card:focus-visible .card-cover {
   border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.card:focus-visible {
+  outline: none; /* the cover shows the focus */
 }
 .card-play {
   position: absolute;
@@ -311,8 +321,14 @@ svg {
   width: 18px;
   height: 18px;
 }
-.card:hover .card-play {
+.card:hover .card-play,
+.card:focus-visible .card-play,
+.card-play:focus-visible {
   opacity: 1;
+}
+.card-play:focus-visible {
+  outline: 2px solid var(--text); /* the accent outline would vanish on the accent background */
+  outline-offset: 2px;
 }
 .card-title {
   margin-top: 8px;
@@ -488,19 +504,22 @@ svg {
 }
 
 .r-cover {
+  position: relative;
   width: var(--cover);
   height: var(--cover);
   background: var(--panel);
   border: 1px solid var(--line);
   display: grid;
   place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr); /* a definite track: the % size of the icon needs it */
   color: var(--muted);
   overflow: hidden;
 }
 .r-cover svg {
-  width: 88%;
-  height: auto;
-  aspect-ratio: 1;
+  position: absolute;
+  inset: 12.5%;
+  width: 75%;
+  height: 75%;
 }
 .r-cover img,
 #cover img {
@@ -516,6 +535,7 @@ svg {
 
 /* Player */
 #player {
+  position: relative;
   width: var(--player-w);
   flex: none;
   padding: var(--pad);
@@ -529,23 +549,46 @@ svg {
 #player[hidden] {
   display: none;
 }
+/* Hide the player: a small button over the top right corner of the cover (only while nothing plays) */
+#player-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  background: var(--panel);
+}
+#player-close svg {
+  width: 14px;
+  height: 14px;
+}
+#player-close:hover {
+  background: var(--hover);
+}
+#player-close[hidden] {
+  display: none;
+}
 #player > * {
   flex: none;
 }
 #cover {
+  position: relative;
   width: 100%;
   aspect-ratio: 1;
   background: var(--bg);
   border: 1px solid var(--line);
   display: grid;
   place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr); /* a definite track: the % size of the icon needs it */
   color: var(--muted);
   overflow: hidden;
 }
 #cover svg {
-  width: 88%;
-  height: auto;
-  aspect-ratio: 1;
+  position: absolute;
+  inset: 12.5%;
+  width: 75%;
+  height: 75%;
 }
 #meta {
   display: flex;
@@ -782,41 +825,7 @@ input[type='range']::-webkit-slider-thumb {
   background: var(--line);
 }
 
-/* Genre and year exist only on wide screens; track is last here (CSS order) and moves before time on wide */
-.row > .c-genre,
-.row > .c-year,
-.row.head > .c-genre,
-.row.head > .c-year {
-  display: none;
-}
-.row > .c-track {
-  order: 1;
-}
-
-/* Wide: bigger player and rows */
-@media (min-width: 1201px) {
-  :root {
-    --pad: 20px;
-    --row-h: 72px;
-    --cover: 52px;
-    --player-w: 420px;
-    --viz-h: 110px;
-    --cols: var(--cover) 2fr 1.5fr 1.5fr 1fr 64px 72px 64px; /* cover title artist album genre track time year */
-  }
-  .row > .c-genre,
-  .row > .c-year {
-    display: block;
-  }
-  .row.head > .c-genre,
-  .row.head > .c-year {
-    display: flex;
-  }
-  .row > .c-track {
-    order: 0;
-  }
-}
-
-/* Narrow: single column list, player becomes a bottom bar */
+/* Mobile (767px and narrower): single column list, player becomes a bottom bar. Wider than that is the desktop layout. */
 @media (max-width: 767px) {
   :root {
     --pad: 12px;
@@ -825,10 +834,15 @@ input[type='range']::-webkit-slider-thumb {
     --cols: var(--cover) 1fr 1fr 52px 52px;
   } /* cover title artist time track */
   .c-album,
+  .c-genre,
   .c-year,
   .row.head > .c-album,
+  .row.head > .c-genre,
   .row.head > .c-year {
     display: none;
+  }
+  .row > .c-track {
+    order: 1; /* after the time */
   }
   .row {
     scroll-margin-bottom: 130px;
@@ -855,8 +869,8 @@ input[type='range']::-webkit-slider-thumb {
     display: grid;
     gap: 8px;
     align-items: center;
-    grid-template-columns: 48px 1fr 36px 36px 36px;
-    grid-template-areas: 'cover meta prev play next' 'shuf seek seek seek loop';
+    grid-template-columns: 48px 1fr 36px 36px 36px auto;
+    grid-template-areas: 'cover meta prev play next close' 'shuf seek seek seek loop close';
     padding: 10px var(--pad);
   }
   #player[hidden] {
@@ -865,6 +879,15 @@ input[type='range']::-webkit-slider-thumb {
   #player button {
     width: 36px;
     height: 36px;
+  }
+  #player #player-close {
+    position: static;
+    grid-area: close;
+    width: 28px;
+    height: 28px;
+  }
+  #player #player-close[hidden] {
+    display: none;
   }
   #controls {
     display: contents;
@@ -890,9 +913,10 @@ input[type='range']::-webkit-slider-thumb {
     width: 48px;
   }
   #cover svg {
-    width: 88%;
-    height: auto;
-    aspect-ratio: 1;
+    position: absolute;
+    inset: 12.5%;
+    width: 75%;
+    height: 75%;
   }
   #meta {
     grid-area: meta;

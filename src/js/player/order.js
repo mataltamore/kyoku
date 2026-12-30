@@ -17,7 +17,7 @@ let playing = -1,
 let shuffle = false,
   loop = 'off'; // loop: off | all | one. Shuffle and repeat exclude each other.
 const played = new Set(); // songs already played in the current shuffle round
-const history = []; // previously played songs, for Previous while shuffling
+const history = []; // previously played songs { i, queued }, for Previous (shuffle, and playlists / the queue)
 
 const snap = (t) => ({ path: t.path, title: t.title, artist: t.artist, duration: t.duration });
 
@@ -25,7 +25,7 @@ const snap = (t) => ({ path: t.path, title: t.title, artist: t.artist, duration:
 export function play(i, fromHistory = false, fromQueue = false) {
   if (!getTrack(i)) return;
   if (!fromHistory && playing >= 0 && playing !== i) {
-    history.push(playing);
+    history.push({ i: playing, queued: playingFromQueue });
     if (history.length > 200) history.shift();
   }
   playing = i;
@@ -59,20 +59,31 @@ export function step(delta) {
     }
   }
   if (playing < 0) return;
+  if (delta < 0 && playingFromQueue) {
+    // A playlist (or the queue) is playing: Previous is the song played before. The song we leave goes back to the
+    // front of the queue, so Next plays it again.
+    const prev = history.pop();
+    if (prev !== undefined) {
+      queue.unshift(snap(getTrack(playing)));
+      syncQueue();
+      play(prev.i, true, prev.queued);
+      return;
+    }
+    if (anchor >= 0) {
+      play(anchor); // nothing before: back to the interrupted song
+      return;
+    }
+  }
   if (shuffle) {
     if (delta > 0) {
       const next = pickRandom();
       if (next !== undefined) play(next);
     } else {
       const prev = history.pop();
-      if (prev !== undefined) play(prev, true);
+      if (prev !== undefined) play(prev.i, true, prev.queued);
     }
     return;
   }
-  if (delta < 0 && playingFromQueue && anchor >= 0) {
-    play(anchor);
-    return;
-  } // back to the interrupted song
   const view = getView();
   const base = anchor >= 0 ? anchor : playing;
   const pos = view.indexOf(base);

@@ -33,7 +33,7 @@ export const icons = {
   expand: stroked('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>'),
   // The cover of a song without one: the app logo (icons/icon.svg, same coordinates, without the gradients and blur
   // so many small copies stay cheap): near black record, grooves, two glare wedges, label in the accent color.
-  note: `<svg viewBox="0 0 512 512" aria-hidden="true">
+  note: `<svg viewBox="-12 -12 536 536" overflow="visible" aria-hidden="true">
     <circle cx="256" cy="256" r="256" style="fill:#131316"/>
     <circle cx="256" cy="256" r="254" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="3"/>
     <g fill="none" stroke="#fff" stroke-width="3">

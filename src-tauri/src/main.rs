@@ -120,6 +120,7 @@ fn main() {
             editor::editor_save,
             editor::editor_cancel,
             mini::mini_resize,
+            mini::mini_exit,
             mini::mini_drag,
         ])
         .build(tauri::generate_context!())

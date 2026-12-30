@@ -69,9 +69,9 @@ export const api = {
 
   // ---- mini-player window
   miniReady: () => send('player', 'mini:active')(true),
-  // close and open are handled by the app (windows); everything else is a command for the player window
+  // close (exits the app) and open (shows the player window) are handled by the app; everything else is a command for the player window
   miniCommand: (command) => {
-    if (command.type === 'close') return invoke('close_window');
+    if (command.type === 'close') return invoke('mini_exit');
     if (command.type === 'open') return invoke('player_show');
     return send('player', 'player:command')(command);
   },

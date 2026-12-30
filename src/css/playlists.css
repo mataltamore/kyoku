@@ -232,8 +232,8 @@ body.pl-dragging * {
   border-color: var(--accent);
 }
 
-/* Narrow window: names above the songs */
-@media (max-width: 640px) {
+/* Mobile layout (same breakpoint as the player window): names above the songs */
+@media (max-width: 767px) {
   #pl {
     flex-direction: column;
   }
