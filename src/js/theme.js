@@ -7,10 +7,11 @@
   let accent = window.__ACCENT__;
   let night = window.__NIGHT__ !== false; // night mode is the default
 
-  // On the light background the pastel accents are too pale for text and thin lines: darken them (30% towards black)
+  // On the light background the pastel accents are a little too pale for text and thin lines: darken them slightly
+  // (12% towards black; more than that makes them dull)
   const darken = (hex) => {
     const n = parseInt(hex.slice(1), 16);
-    const channel = (shift) => Math.round(((n >> shift) & 255) * 0.7);
+    const channel = (shift) => Math.round(((n >> shift) & 255) * 0.88);
     return '#' + [16, 8, 0].map((s) => channel(s).toString(16).padStart(2, '0')).join('');
   };
 

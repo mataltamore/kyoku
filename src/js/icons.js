@@ -52,5 +52,5 @@ export const icons = {
     <circle cx="256" cy="256" r="88" fill="none" stroke="#000" stroke-opacity="0.22" stroke-width="5"/>
     <circle cx="256" cy="256" r="17" style="fill:#0e0e10"/>
   </svg>`,
-  sort: svg('<path class="up" d="M12 4l5 6H7z"/><path class="dn" d="M12 20l-5-6h10z"/>'), // the arrows are lit by CSS
+  sort: rounded('<path class="up" d="M7.5 10L12 5.5l4.5 4.5"/><path class="dn" d="M7.5 14l4.5 4.5 4.5-4.5"/>'), // the chevrons are lit by CSS
 };
