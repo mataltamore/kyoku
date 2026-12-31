@@ -89,7 +89,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .iter()
         .map(|(name, label)| CheckMenuItem::with_id(app, format!("libview:{name}"), *label, true, *name == library_view, None::<&str>).map(|i| (*name, i)))
         .collect::<tauri::Result<_>>()?;
-    let mut view_menu = SubmenuBuilder::new(app, "Show library");
+    let mut view_menu = SubmenuBuilder::new(app, "Show library as");
     for (_, view_item) in &views {
         view_menu = view_menu.item(view_item);
     }
@@ -111,11 +111,10 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .item(&item(app, "file:exit", "Exit", Some("CmdOrCtrl+Q"))?)
         .build()?;
     let view = SubmenuBuilder::new(app, "View")
+        .item(&view_menu)
+        .separator()
         .item(&queue)
         .item(&playlists)
-        .item(&item(app, "view:search", "Advanced search", Some("CmdOrCtrl+Shift+F"))?)
-        .separator()
-        .item(&view_menu)
         .build()?;
     let help = help_menu(app)?;
     // Appearance first (mode, theme), then the two switches (tray, metadata editing)
@@ -301,7 +300,7 @@ pub fn library_view(app: AppHandle) -> &'static str {
     lock(&app.state::<AppState>().settings).library_view()
 }
 
-/// View > Show library: songs (the list), albums or playlists (covers to open).
+/// View > Show library as: songs (the list), albums or playlists (covers to open).
 fn set_library_view(app: &AppHandle, name: &str) {
     let Some((name, _)) = LIBRARY_VIEWS.iter().find(|(n, _)| *n == name) else { return };
     let state = app.state::<AppState>();
@@ -395,7 +394,6 @@ async fn handle(app: &AppHandle, id: &str) {
         "file:exit" | tray::EXIT_ID => windows::quit(app),
         "view:queue" => queue::open_window(app),
         "view:playlists" => playlists::open_window(app),
-        "view:search" => windows::emit_player(app, "search:advanced", ()),
         "view:background" => toggle_background(app),
         "file:minimize" => {
             if let Some(win) = windows::player(app) {

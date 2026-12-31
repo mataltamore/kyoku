@@ -126,6 +126,12 @@ svg {
   height: 16px;
 }
 
+/* Albums / Playlists view with nothing opened: the cards have their own bar, no search bar */
+#library.grid-mode #toolbar,
+#library.grid-mode #advanced {
+  display: none;
+}
+
 /* Sortable column headers */
 .row.head > [data-sort] {
   display: flex;
@@ -392,7 +398,7 @@ svg {
   opacity: 1;
 }
 .card-play:focus-visible {
-  outline: 2px solid var(--text); /* the accent outline would vanish on the accent background */
+  outline: 2px solid var(--accent); /* outside the button (offset), so it shows against the accent fill */
   outline-offset: 2px;
 }
 .card-title {
@@ -402,7 +408,8 @@ svg {
   white-space: nowrap;
   font-weight: 600;
 }
-.card-sub {
+.card-sub,
+.card-meta {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -411,7 +418,8 @@ svg {
 }
 
 /* Advanced search panel (View > Advanced search, or the button in the search bar) */
-#advanced {
+#advanced,
+#grid-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -423,7 +431,8 @@ svg {
   color: var(--muted);
   font-size: 12px;
 }
-#advanced[hidden] {
+#advanced[hidden],
+#grid-bar[hidden] {
   display: none;
 }
 .adv-group {
@@ -458,7 +467,11 @@ svg {
 .adv-select:has(select:disabled) .adv-chev {
   opacity: 0.4;
 }
-#advanced select {
+#grid-bar {
+  gap: 8px;
+}
+#advanced select,
+#grid-bar select {
   appearance: none;
   max-width: 130px;
   padding: 5px 28px 5px 8px; /* room on the right for the arrow: 6 + 16 + 6 */
@@ -469,10 +482,12 @@ svg {
   font: inherit;
   outline: none;
 }
-#advanced select:focus {
+#advanced select:focus,
+#grid-bar select:focus {
   border-color: var(--accent);
 }
-#advanced select:disabled {
+#advanced select:disabled,
+#grid-bar select:disabled {
   opacity: 0.4;
 }
 .adv-dir {

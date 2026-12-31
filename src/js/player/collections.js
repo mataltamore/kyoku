@@ -1,4 +1,4 @@
-// The Albums and Playlists views (View > Show library): the main window shows cards with the cover of the
+// The Albums and Playlists views (View > Show library as): the main window shows cards with the cover of the
 // first song of each album / playlist instead of the list of songs. A click opens one: the same song list as
 // always, limited to that album or playlist (library.js `collection`), with a bar to go back.
 // The albums are made from the songs the search finds (`view`); the playlists come from the app.
@@ -6,7 +6,7 @@ import { api, coverUrl } from '../api.js';
 import { el, showCover } from '../util.js';
 import { icons } from '../icons.js';
 import { getView, getTrack, getFilter, getCollection, setCollection, isLoading, trackIndexByPath } from './library.js';
-import { paintSort } from './search.js';
+import { paintSort, withArrow, clearSearch } from './search.js';
 import { playPaths } from './order.js';
 
 const $ = (id) => document.getElementById(id);
@@ -23,6 +23,21 @@ let savedSorts = null; // the sort levels to restore when an album / playlist is
 let lastClosed = null; // { kind, id } of the album / playlist closed with the back button: the forward button opens it again
 let frame = 0;
 
+// Sorting the cards (the bar above them). The choice is remembered for each view between runs.
+const SORT_KEY = 'kyoku.cardSort';
+const SORT_LABELS = { order: 'Creation order', name: 'Name (A-Z)', songs: 'Number of songs', time: 'Total time' };
+const SORT_CHOICES = { albums: ['name', 'songs', 'time'], playlists: ['order', 'name', 'songs', 'time'] };
+const sorts = { albums: { key: 'songs', dir: -1 }, playlists: { key: 'order', dir: 1 } };
+try {
+  const saved = JSON.parse(localStorage.getItem(SORT_KEY)) || {};
+  for (const view of Object.keys(sorts)) {
+    const s = saved[view];
+    if (s && SORT_CHOICES[view].includes(s.key) && (s.dir === 1 || s.dir === -1)) sorts[view] = { key: s.key, dir: s.dir };
+  }
+} catch {
+  /* nothing saved, or unreadable: the defaults */
+}
+
 // Covers are requested only for cards scrolled into view
 const observer = new IntersectionObserver(
   (entries) => {
@@ -36,11 +51,22 @@ const observer = new IntersectionObserver(
 );
 
 // ---------- What is on screen ----------
+// "2 songs", "1 h 25 min"
+const songsText = (n) => `${n} ${n === 1 ? 'song' : 'songs'}`;
+function timeText(seconds) {
+  const minutes = Math.round(seconds / 60);
+  if (seconds > 0 && minutes < 1) return '1 min';
+  return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min` : `${minutes} min`;
+}
+const totalTime = (tracks) => tracks.reduce((sum, t) => sum + (t.duration > 0 ? t.duration : 0), 0);
+
 export const gridShown = () => mode !== 'songs' && !getCollection();
 
 function syncScreen() {
   const grid = gridShown();
   $('grid').hidden = !grid;
+  $('grid-bar').hidden = !grid;
+  $('library').classList.toggle('grid-mode', grid); // no search bar over the cards (style.css)
   $('scroll').hidden = grid;
   $('collection-bar').hidden = !getCollection();
 }
@@ -62,10 +88,13 @@ function albumsOfView() {
     g.tracks.sort(byTrack);
     g.paths = g.tracks.map((t) => t.path);
     g.cover = g.paths[0]; // the first song of the album
+    g.songs = g.paths.length;
+    g.time = totalTime(g.tracks);
+    g.meta = `${songsText(g.songs)} \u00b7 ${timeText(g.time)}`;
     const artists = new Set(g.tracks.map((t) => t.artist));
     g.sub = artists.size === 1 ? [...artists][0] : 'Various artists';
   }
-  return list.sort((a, b) => a.unknown - b.unknown || collator.compare(a.name, b.name));
+  return list;
 }
 
 function playlistsOfView() {
@@ -77,16 +106,54 @@ function playlistsOfView() {
     const paths = p.songs.filter((s) => byPath.has(s));
     const nameMatch = words.every((w) => norm(p.name).includes(w));
     if (shown && !nameMatch && !paths.some((s) => shown.has(s))) continue;
+    const time = totalTime(paths.map((s) => getTrack(byPath.get(s))));
     list.push({
       kind: 'playlist',
       id: p.id,
       name: p.name,
       paths,
       cover: paths[0] ?? '', // the first song of the playlist that is in the library
-      sub: `${paths.length} ${paths.length === 1 ? 'song' : 'songs'}`,
+      songs: paths.length,
+      time,
+      sub: `${songsText(paths.length)} \u00b7 ${timeText(time)}`,
     });
   }
   return list;
+}
+
+// The cards in the chosen order. Equal values (and the unknown album) keep a name order.
+function sortCards(list) {
+  const { key, dir } = sorts[mode];
+  const byName = (a, b) => a.unknown - b.unknown || collator.compare(a.name, b.name);
+  if (key === 'order') return list; // the order of the Playlists window
+  const value = { songs: (c) => c.songs, time: (c) => c.time }[key];
+  const unknown = (c) => Number(!!c.unknown); // the unknown album stays last
+  return list.sort(
+    (a, b) => unknown(a) - unknown(b) || (value ? dir * (value(a) - value(b)) : dir * collator.compare(a.name, b.name)) || byName(a, b),
+  );
+}
+
+// The bar above the cards: what to sort by and in which direction (for the current view)
+function syncSortBar() {
+  if (mode === 'songs') return;
+  const select = $('grid-sort');
+  select.replaceChildren(...SORT_CHOICES[mode].map((key) => new Option(SORT_LABELS[key], key)));
+  select.value = sorts[mode].key;
+  const { key, dir } = sorts[mode];
+  const direction = $('grid-dir');
+  direction.hidden = key === 'order';
+  direction.innerHTML = dir === -1 ? icons.arrowDown : icons.arrowUp;
+  direction.title = dir === 1 ? 'Ascending (click for descending)' : 'Descending (click for ascending)';
+}
+
+function saveSort() {
+  try {
+    localStorage.setItem(SORT_KEY, JSON.stringify(sorts));
+  } catch {
+    /* not kept this time */
+  }
+  syncSortBar();
+  refresh();
 }
 
 function card(c) {
@@ -107,8 +174,9 @@ function card(c) {
   art.append(cover, play);
   const title = el('div', 'card-title', c.name);
   const sub = el('div', 'card-sub', c.sub);
-  box.title = `${c.name}\n${c.sub}`;
+  box.title = [c.name, c.sub, c.meta].filter(Boolean).join('\n');
   box.append(art, title, sub);
+  if (c.meta) box.appendChild(el('div', 'card-meta', c.meta));
   box.onclick = () => open(c);
   box.tabIndex = 0; // reachable with Tab; Enter or Space opens it
   box.onkeydown = (e) => {
@@ -137,7 +205,7 @@ function draw() {
   syncScreen();
   if (!gridShown()) return;
   if (isLoading()) return message('Loading...');
-  const list = mode === 'albums' ? albumsOfView() : playlistsOfView();
+  const list = sortCards(mode === 'albums' ? albumsOfView() : playlistsOfView());
   if (!list.length) {
     const searching = getFilter().query.trim();
     return message(
@@ -175,6 +243,7 @@ export function closeCollection() {
   lastClosed = { kind: open.kind, id: open.id };
   setCollection(null, savedSorts ?? [{ key: 'title', dir: 1 }]);
   savedSorts = null;
+  if (mode !== 'songs') clearSearch(); // back to the cards, which have no search bar: no search left behind
   paintSort();
   syncScreen();
   refresh();
@@ -197,6 +266,8 @@ function setMode(name) {
   closeCollection();
   lastClosed = null; // another view: nothing to go forward to
   mode = name;
+  if (mode !== 'songs') clearSearch(); // the cards have no search bar
+  syncSortBar();
   syncScreen();
   refresh();
 }
@@ -220,6 +291,15 @@ async function reloadPlaylists() {
 export function initCollections() {
   $('collection-back').innerHTML = icons.back;
   $('collection-back').onclick = closeCollection;
+  withArrow($('grid-sort')); // the drop-down list with the app's arrow
+  $('grid-sort').onchange = (e) => {
+    sorts[mode].key = e.target.value;
+    saveSort();
+  };
+  $('grid-dir').onclick = () => {
+    sorts[mode].dir = -sorts[mode].dir;
+    saveSort();
+  };
   api.onLibraryView(setMode);
   api.onPlaylists(reloadPlaylists);
   api.playlistsSongs().then((list) => {

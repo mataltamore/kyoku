@@ -41,9 +41,8 @@ export const api = {
   // ---- player window: selection, menus, search
   setSelection: (file) => invoke('set_selection', { file }),
   showRowMenu: (file) => invoke('show_row_menu', { file }),
-  onAdvancedSearch: on('search:advanced'),
 
-  // ---- player window: what the main window shows (View > Show library): songs | albums | playlists
+  // ---- player window: what the main window shows (View > Show library as): songs | albums | playlists
   libraryView: () => invoke('library_view'),
   onLibraryView: on('library:view'),
   playlistsSongs: () => invoke('playlists_songs'),

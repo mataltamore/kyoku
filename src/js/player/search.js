@@ -17,7 +17,7 @@ function showQuery(value) {
   $('search-clear').hidden = !value;
 }
 
-function clearSearch() {
+export function clearSearch() {
   clearTimeout(searchTimer);
   showQuery('');
   setQuery('');
@@ -101,7 +101,7 @@ function flipLevel(i) {
 }
 
 // A drop-down list with the app's own arrow instead of the browser's
-function withArrow(select) {
+export function withArrow(select) {
   const box = el('span', 'adv-select');
   const arrow = el('span', 'adv-chev');
   arrow.innerHTML = icons.chevronDown;
@@ -193,7 +193,7 @@ export function handleSearchKey(e) {
     e.preventDefault();
     return true;
   }
-  if (mod && e.code === 'KeyF') {
+  if (mod && !e.shiftKey && e.code === 'KeyF') {
     focusSearch();
     e.preventDefault();
     return true;
@@ -231,6 +231,5 @@ export function initSearch() {
   $('adv-toggle').onclick = () => toggleAdvanced();
   buildAdvanced();
   chooseScope('title', false); // no redraw yet: the library is not loaded
-  api.onAdvancedSearch(() => toggleAdvanced());
   paintSort();
 }

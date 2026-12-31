@@ -44,7 +44,6 @@ const GROUPS = [
   {
     title: 'Advanced search',
     rows: [
-      ['Open advanced search', 'Ctrl+Shift+F'],
       ['Create a playlist from the results', 'Ctrl+Shift+S'],
       ['Reset the filters', 'Ctrl+Shift+R'],
       ['Close the panel', 'Esc'],

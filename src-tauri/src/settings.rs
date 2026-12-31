@@ -34,7 +34,7 @@ impl Mode {
     }
 }
 
-/// View > Show library: what the main window shows (name in settings.json, menu text). The first one is the default.
+/// View > Show library as: what the main window shows (name in settings.json, menu text). The first one is the default.
 pub const LIBRARY_VIEWS: [(&str, &str); 3] = [("songs", "Songs"), ("albums", "Albums"), ("playlists", "Playlists")];
 
 /// The columns of the song list that can be collapsed (header buttons), in column order. The title always stays.
@@ -58,7 +58,7 @@ pub struct Settings {
     /// The old on/off switch (`nightMode`). Only read, to carry the choice over; never written back.
     #[serde(default, skip_serializing)]
     night_mode: Option<bool>,
-    /// View > Show library: "songs" (the list, default), "albums" or "playlists" (covers to open).
+    /// View > Show library as: "songs" (the list, default), "albums" or "playlists" (covers to open).
     pub library_view: String,
     /// Columns of the song list collapsed with the button in their header (names of `COLUMNS`).
     pub collapsed_columns: Vec<String>,
