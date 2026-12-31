@@ -25,12 +25,8 @@ export const icons = {
   chevronDown: rounded('<path d="M6.5 9.5L12 15l5.5-5.5"/>'), // the arrow of the drop-down lists
   filter: rounded('<path d="M4 5.5h16l-6.2 7.6v5.4L10 20.5v-7.4z"/>'), // a funnel: Advanced search
   // a column is hidden (eye with a slash) or shown again (eye)
-  hide: rounded(
-    '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 4l16 16"/>',
-  ),
-  show: rounded(
-    '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
-  ),
+  hide: rounded('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 4l16 16"/>'),
+  show: rounded('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
   back: stroked('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
   plus: stroked('<path d="M12 5v14M5 12h14"/>'),
   chevron: stroked('<path d="M6 9l6 6 6-6"/>'),

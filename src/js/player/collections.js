@@ -32,8 +32,7 @@ try {
   const saved = JSON.parse(localStorage.getItem(SORT_KEY)) || {};
   for (const view of Object.keys(sorts)) {
     const s = saved[view];
-    if (s && SORT_CHOICES[view].includes(s.key) && (s.dir === 1 || s.dir === -1))
-      sorts[view] = { key: s.key, dir: s.dir };
+    if (s && SORT_CHOICES[view].includes(s.key) && (s.dir === 1 || s.dir === -1)) sorts[view] = { key: s.key, dir: s.dir };
   }
 } catch {
   /* nothing saved, or unreadable: the defaults */
@@ -57,9 +56,7 @@ const songsText = (n) => `${n} ${n === 1 ? 'song' : 'songs'}`;
 function timeText(seconds) {
   const minutes = Math.round(seconds / 60);
   if (seconds > 0 && minutes < 1) return '1 min';
-  return minutes >= 60
-    ? `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min`
-    : `${minutes} min`;
+  return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min` : `${minutes} min`;
 }
 const totalTime = (tracks) => tracks.reduce((sum, t) => sum + (t.duration > 0 ? t.duration : 0), 0);
 
@@ -82,8 +79,7 @@ function albumsOfView() {
     const name = (t.album || '').trim();
     const key = norm(name);
     let g = groups.get(key);
-    if (!g)
-      groups.set(key, (g = { kind: 'album', id: key, name: name || 'Unknown album', unknown: !name, tracks: [] }));
+    if (!g) groups.set(key, (g = { kind: 'album', id: key, name: name || 'Unknown album', unknown: !name, tracks: [] }));
     g.tracks.push(t);
   }
   const byTrack = (a, b) => (a.track || 1e9) - (b.track || 1e9) || collator.compare(a.title, b.title);
@@ -133,10 +129,7 @@ function sortCards(list) {
   const value = { songs: (c) => c.songs, time: (c) => c.time }[key];
   const unknown = (c) => Number(!!c.unknown); // the unknown album stays last
   return list.sort(
-    (a, b) =>
-      unknown(a) - unknown(b) ||
-      (value ? dir * (value(a) - value(b)) : dir * collator.compare(a.name, b.name)) ||
-      byName(a, b),
+    (a, b) => unknown(a) - unknown(b) || (value ? dir * (value(a) - value(b)) : dir * collator.compare(a.name, b.name)) || byName(a, b),
   );
 }
 
@@ -243,13 +236,7 @@ function open(c) {
   $('collection-title').textContent = c.name;
   $('collection-back').title = `Back to ${mode === 'albums' ? 'Albums' : 'Playlists'} (Esc)`;
   // an album in track order, a playlist in its own order (no sort levels)
-  const sorts =
-    c.kind === 'album'
-      ? [
-          { key: 'track', dir: 1 },
-          { key: 'title', dir: 1 },
-        ]
-      : [];
+  const sorts = c.kind === 'album' ? [{ key: 'track', dir: 1 }, { key: 'title', dir: 1 }] : [];
   setCollection({ kind: c.kind, id: c.id, name: c.name, paths: c.paths }, sorts);
   paintSort();
   syncScreen();

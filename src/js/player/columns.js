@@ -29,13 +29,8 @@ function apply() {
 
   // The hidden columns leave the grid: --cols only lists the columns that are shown (style.css has the cells display:none).
   // The mobile layout shows title, artist, time and track, in this order.
-  const order = desktop.matches
-    ? ['title', 'artist', 'album', 'genre', 'track', 'duration', 'year']
-    : ['title', 'artist', 'duration', 'track'];
-  root.style.setProperty(
-    '--cols',
-    ['var(--cover)', ...order.filter((key) => !hidden.has(key)).map((key) => `var(--w-${key})`)].join(' '),
-  );
+  const order = desktop.matches ? ['title', 'artist', 'album', 'genre', 'track', 'duration', 'year'] : ['title', 'artist', 'duration', 'track'];
+  root.style.setProperty('--cols', ['var(--cover)', ...order.filter((key) => !hidden.has(key)).map((key) => `var(--w-${key})`)].join(' '));
   $('scroll').dataset.hidden = [...hidden].join(' ');
 }
 
