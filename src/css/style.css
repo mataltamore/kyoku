@@ -16,7 +16,15 @@
   --player-w: 340px;
   --viz-h: 80px;
   --card-w: 160px; /* an album / playlist card: it keeps this width when the window changes */
-  --cols: var(--cover) minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) 56px 64px 56px; /* cover title artist album genre track time year */
+  /* Width of each column; a collapsed column gets a narrow strip instead (columns.js sets --w-<column> on <html>) */
+  --w-title: minmax(0, 3fr);
+  --w-artist: minmax(0, 1.5fr);
+  --w-album: minmax(0, 1.5fr);
+  --w-genre: minmax(0, 1fr);
+  --w-track: 80px; /* the narrow columns have room for the label, the sort icon and the hide button */
+  --w-duration: 80px;
+  --w-year: 80px;
+  --cols: var(--cover) var(--w-title) var(--w-artist) var(--w-album) var(--w-genre) var(--w-track) var(--w-duration) var(--w-year); /* cover title artist album genre track time year */
 }
 
 /* Light interface (Preferences > Mode > Light mode, or System default with a light Windows): same layout, light palette. theme.js sets data-mode on <html>. */
@@ -122,13 +130,68 @@ svg {
 .row.head > [data-sort] {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   cursor: pointer;
 }
 .row.head > [data-sort]:hover,
 .row.head > [data-sort].asc,
 .row.head > [data-sort].desc {
   color: var(--text);
+}
+/* Dividers between the column heads: each head reaches into half of the gap on both sides, so its left border is the
+   line in the middle of the gap; the heads are as tall as the header. */
+.row.head > * {
+  align-self: stretch;
+  margin: 0 calc(var(--pad) / -2);
+}
+.row.head > [data-sort] {
+  padding: 0 calc(var(--pad) / 2) 0 calc(var(--pad) / 2 - 1px);
+  border-left: 1px solid var(--line);
+}
+/* Header of a column: label, sort icon right after it, and (all columns but the title) the hide button at the right end */
+.col-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  opacity: 0;
+}
+.row.head > [data-sort]:hover .col-toggle,
+.col-toggle:focus-visible {
+  opacity: 1;
+}
+.col-toggle:hover {
+  color: var(--text);
+}
+.col-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+/* A collapsed column: only the button (always visible) in the strip; its cells are empty */
+.row.head > [data-sort].collapsed {
+  justify-content: center;
+}
+.row.head > [data-sort].collapsed .sort-label,
+.row.head > [data-sort].collapsed .sort-ic {
+  display: none;
+}
+.row.head > [data-sort].collapsed .col-toggle {
+  margin: 0;
+  opacity: 1;
+}
+#scroll[data-collapsed~='artist'] .row:not(.head) > :nth-child(3),
+#scroll[data-collapsed~='album'] .row:not(.head) > :nth-child(4),
+#scroll[data-collapsed~='genre'] .row:not(.head) > :nth-child(5),
+#scroll[data-collapsed~='track'] .row:not(.head) > :nth-child(6),
+#scroll[data-collapsed~='duration'] .row:not(.head) > :nth-child(7),
+#scroll[data-collapsed~='year'] .row:not(.head) > :nth-child(8) {
+  visibility: hidden;
 }
 .sort-label {
   overflow: hidden;
@@ -857,8 +920,15 @@ input[type='range']::-webkit-slider-thumb {
     --pad: 12px;
     --row-h: 56px;
     --cover: 40px;
-    --cols: var(--cover) 1fr 1fr 52px 52px;
+    --w-title: 1fr;
+    --w-artist: 1fr;
+    --w-duration: 52px;
+    --w-track: 52px;
+    --cols: var(--cover) var(--w-title) var(--w-artist) var(--w-duration) var(--w-track);
   } /* cover title artist time track */
+  .col-toggle {
+    display: none; /* no collapsing on mobile */
+  }
   .c-album,
   .c-genre,
   .c-year,

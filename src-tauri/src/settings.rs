@@ -37,6 +37,9 @@ impl Mode {
 /// View > Show library: what the main window shows (name in settings.json, menu text). The first one is the default.
 pub const LIBRARY_VIEWS: [(&str, &str); 3] = [("songs", "Songs"), ("albums", "Albums"), ("playlists", "Playlists")];
 
+/// The columns of the song list that can be collapsed (header buttons), in column order. The title always stays.
+pub const COLUMNS: [&str; 6] = ["artist", "album", "genre", "track", "duration", "year"];
+
 /// The theme used until another one is chosen (also when settings.json names an unknown theme).
 pub const DEFAULT_THEME: &str = "green";
 
@@ -57,13 +60,15 @@ pub struct Settings {
     night_mode: Option<bool>,
     /// View > Show library: "songs" (the list, default), "albums" or "playlists" (covers to open).
     pub library_view: String,
+    /// Columns of the song list collapsed with the button in their header (names of `COLUMNS`).
+    pub collapsed_columns: Vec<String>,
     /// Preferences > Enable metadata editing: shows the Edit metadata entries (menu and right click). Off by default.
     pub metadata_editing: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { source_dir: String::new(), close_to_tray: false, theme: DEFAULT_THEME.into(), mode: Mode::Dark.name().into(), night_mode: None, library_view: LIBRARY_VIEWS[0].0.into(), metadata_editing: false }
+        Self { source_dir: String::new(), close_to_tray: false, theme: DEFAULT_THEME.into(), mode: Mode::Dark.name().into(), night_mode: None, library_view: LIBRARY_VIEWS[0].0.into(), collapsed_columns: Vec::new(), metadata_editing: false }
     }
 }
 
@@ -101,6 +106,11 @@ impl Settings {
             _ if self.night_mode == Some(false) => Mode::Light,
             _ => Mode::Dark,
         }
+    }
+
+    /// The collapsed columns: only known names, each once, in column order (a hand edited file may hold anything).
+    pub fn collapsed_columns(&self) -> Vec<String> {
+        COLUMNS.iter().filter(|c| self.collapsed_columns.iter().any(|n| n == *c)).map(|c| (*c).to_string()).collect()
     }
 
     /// The library view, or "songs" when settings.json names an unknown one.
@@ -148,6 +158,13 @@ mod tests {
         assert_eq!(system.mode(), Mode::System);
         let unknown: Settings = serde_json::from_str(r#"{ "mode": "purple" }"#).unwrap();
         assert_eq!(unknown.mode(), Mode::Dark);
+    }
+
+    #[test]
+    fn collapsed_columns_keep_only_known_names_in_column_order() {
+        assert!(Settings::default().collapsed_columns().is_empty());
+        let s: Settings = serde_json::from_str(r#"{ "collapsedColumns": ["year", "bogus", "title", "genre", "year"] }"#).unwrap();
+        assert_eq!(s.collapsed_columns(), vec!["genre", "year"]); // the title can not be collapsed
     }
 
     #[test]

@@ -10,6 +10,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app_icon;
+mod columns;
 mod editor;
 mod library;
 mod menu;
@@ -93,6 +94,8 @@ fn main() {
             menu::set_selection,
             menu::show_row_menu,
             menu::library_view,
+            columns::columns_get,
+            columns::columns_set,
             power::set_playing,
             queue::queue_sync,
             queue::queue_get,

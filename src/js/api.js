@@ -48,6 +48,10 @@ export const api = {
   onLibraryView: on('library:view'),
   playlistsSongs: () => invoke('playlists_songs'),
 
+  // ---- player window: the collapsed columns of the song list (kept in settings.json)
+  columnsGet: () => invoke('columns_get'),
+  columnsSet: (collapsed) => invoke('columns_set', { collapsed }),
+
   // ---- player window: metadata editor coordination (the file is released while its tags are rewritten)
   onRelease: on('player:release'),
   onTrackUpdated: on('track:updated'),

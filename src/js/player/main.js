@@ -28,6 +28,7 @@ import {
   getCollection,
 } from './library.js';
 import { initSearch, handleSearchKey, onViewChanged as searchViewChanged } from './search.js';
+import { initColumns } from './columns.js';
 import { initCollections, refresh as refreshCollections, closeCollection, reopenCollection, gridShown } from './collections.js';
 import {
   initOrder,
@@ -221,6 +222,7 @@ api.onPlayerCommand(({ type, value }) => {
 
 // ---------- Boot ----------
 initSearch();
+initColumns();
 initPlayer({
   // after the other controls: it takes the keyboard focus off every button
   onEnded: () => step(1),
