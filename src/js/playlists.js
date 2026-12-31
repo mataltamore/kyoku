@@ -5,6 +5,9 @@
 import { api, coverUrl } from './api.js';
 import { fmt, el, keepFocusOffButtons, showCover, flashButton } from './util.js';
 import { icons } from './icons.js';
+import { menuKeys, HELPER_KEYS } from './menukeys.js';
+
+menuKeys(HELPER_KEYS);
 
 const $ = (id) => document.getElementById(id);
 let lists = []; // [{ id, name, count, first }] (first = path of the first song)

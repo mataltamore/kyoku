@@ -42,6 +42,9 @@ export const api = {
   setSelection: (file) => invoke('set_selection', { file }),
   showRowMenu: (file) => invoke('show_row_menu', { file }),
 
+  // ---- every window with a menu: a key of the menu (see menukeys.js)
+  menuShortcut: (id) => invoke('menu_shortcut', { id }),
+
   // ---- player window: what the main window shows (View > Show library as): songs | albums | playlists
   libraryView: () => invoke('library_view'),
   onLibraryView: on('library:view'),

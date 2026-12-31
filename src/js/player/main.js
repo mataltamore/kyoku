@@ -48,6 +48,9 @@ import {
   resetOrder,
   refreshQueued,
 } from './order.js';
+import { menuKeys, PLAYER_KEYS } from '../menukeys.js';
+
+menuKeys(PLAYER_KEYS);
 
 const $ = (id) => document.getElementById(id);
 

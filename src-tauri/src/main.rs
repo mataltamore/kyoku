@@ -94,6 +94,7 @@ fn main() {
             menu::set_selection,
             menu::show_row_menu,
             menu::library_view,
+            menu::menu_shortcut,
             columns::columns_get,
             columns::columns_set,
             power::set_playing,

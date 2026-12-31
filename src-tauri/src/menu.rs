@@ -88,7 +88,8 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let mode_menu = mode_menu.build()?;
     let views: Vec<(&'static str, CheckMenuItem<Wry>)> = LIBRARY_VIEWS
         .iter()
-        .map(|(name, label)| CheckMenuItem::with_id(app, format!("libview:{name}"), *label, true, *name == library_view, None::<&str>).map(|i| (*name, i)))
+        .zip(["CmdOrCtrl+1", "CmdOrCtrl+2", "CmdOrCtrl+3"]) // Songs, Albums, Playlists
+        .map(|((name, label), key)| CheckMenuItem::with_id(app, format!("libview:{name}"), *label, true, *name == library_view, Some(key)).map(|i| (*name, i)))
         .collect::<tauri::Result<_>>()?;
     let mut view_menu = SubmenuBuilder::new(app, "Show library as");
     for (_, view_item) in &views {
@@ -411,8 +412,57 @@ fn toggle_devtools(app: &AppHandle) {
 
 /// Every menu click (window menu, row menu, tray menu) arrives here. Windows are created off the main thread.
 pub fn on_event(app: &AppHandle, id: &str) {
+    if !fresh(id) {
+        return;
+    }
     let (app, id) = (app.clone(), id.to_string());
     tauri::async_runtime::spawn(async move { handle(&app, &id).await });
+}
+
+/// False when the same menu item was triggered a moment ago. The keys of the menu reach the app twice when both the
+/// menu (native accelerator) and the web page (`menukeys.js`) see them: only the first one counts.
+fn fresh(id: &str) -> bool {
+    static LAST: std::sync::Mutex<Option<(String, std::time::Instant)>> = std::sync::Mutex::new(None);
+    let mut last = lock(&LAST);
+    let now = std::time::Instant::now();
+    if let Some((previous, at)) = last.as_ref() {
+        if previous == id && now.duration_since(*at) < std::time::Duration::from_millis(300) {
+            return false;
+        }
+    }
+    *last = Some((id.to_string(), now));
+    true
+}
+
+/// The menu items that have a key. On some systems the web view keeps the keys for itself and the native menu never
+/// sees them, so every window also sends them here (menukeys.js).
+const SHORTCUT_IDS: [&str; 14] = [
+    "file:source",
+    "file:reload",
+    EDIT_ID,
+    "file:minimize",
+    "file:close",
+    "file:exit",
+    "libview:songs",
+    "libview:albums",
+    "libview:playlists",
+    "view:queue",
+    "view:playlists",
+    "help:shortcuts",
+    "help:devtools",
+    "win:close",
+];
+
+#[tauri::command]
+pub fn menu_shortcut(app: AppHandle, id: String) {
+    if !SHORTCUT_IDS.contains(&id.as_str()) {
+        return;
+    }
+    // Minimize / Close window of the player only work in background mode (their menu items are disabled otherwise)
+    if matches!(id.as_str(), "file:minimize" | "file:close") && !lock(&app.state::<AppState>().settings).close_to_tray {
+        return;
+    }
+    on_event(&app, &id);
 }
 
 async fn handle(app: &AppHandle, id: &str) {

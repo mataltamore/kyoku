@@ -1,5 +1,8 @@
 // About window: version and project link. The link can be clicked to open it, or copied with the button (see update.rs).
 import { api } from './api.js';
+import { menuKeys, HELPER_KEYS } from './menukeys.js';
+
+menuKeys(HELPER_KEYS);
 
 const $ = (id) => document.getElementById(id);
 const info = await api.aboutInfo();

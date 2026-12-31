@@ -3,6 +3,9 @@
 // queue.js, editor.js, prompt.js and the accelerators in menu.rs.
 import { api } from './api.js';
 import { el } from './util.js';
+import { menuKeys, HELPER_KEYS } from './menukeys.js';
+
+menuKeys(HELPER_KEYS);
 
 // A key combination is written with "+" between its keys; alternatives are separated by " / "
 const GROUPS = [
@@ -55,6 +58,9 @@ const GROUPS = [
       ['Change source folder', 'Ctrl+O'],
       ['Reload player', 'Ctrl+R'],
       ['Edit metadata of the selected song', 'Ctrl+E'],
+      ['Show the library as songs', 'Ctrl+1'],
+      ['Show the library as albums', 'Ctrl+2'],
+      ['Show the library as playlists', 'Ctrl+3'],
       ['Open the queue', 'Ctrl+Shift+Q'],
       ['Open the playlists', 'Ctrl+Shift+P'],
       ['Minimize window (background mode only)', 'Ctrl+M'],

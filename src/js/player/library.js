@@ -193,7 +193,6 @@ function updateCount() {
   if (loading) return;
   const n = tracks.length;
   $('lib-count').textContent = view.length === n ? `${n} tracks` : `${view.length} / ${n} tracks`;
-  $('collection-count').textContent = `${view.length} ${view.length === 1 ? 'song' : 'songs'}`;
 }
 
 // Opens an album / playlist (or closes it with null) with the sort levels to use meanwhile

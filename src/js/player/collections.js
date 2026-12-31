@@ -208,8 +208,15 @@ export function refresh() {
     });
 }
 
+// Next to the title of an opened album / playlist: the songs shown and their total time
+function updateCount() {
+  const tracks = getView().map((i) => getTrack(i));
+  $('collection-count').textContent = `${songsText(tracks.length)} \u00b7 ${timeText(totalTime(tracks))}`;
+}
+
 function draw() {
   syncScreen();
+  if (getCollection()) updateCount();
   if (!gridShown()) return;
   if (isLoading()) return message('Loading...');
   const list = sortCards(mode === 'albums' ? albumsOfView() : playlistsOfView());
