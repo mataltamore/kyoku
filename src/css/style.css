@@ -15,6 +15,7 @@
   --head-h: 36px;
   --player-w: 340px;
   --viz-h: 80px;
+  --card-w: 160px; /* an album / playlist card: it keeps this width when the window changes */
   --cols: var(--cover) minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) 56px 64px 56px; /* cover title artist album genre track time year */
 }
 
@@ -242,7 +243,8 @@ svg {
 #grid {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, var(--card-w));
+  justify-content: start;
   gap: 20px var(--pad);
   align-content: start;
   padding: var(--pad);
@@ -370,9 +372,33 @@ svg {
 .adv-then {
   color: var(--muted);
 }
+.adv-select {
+  position: relative;
+  display: inline-flex;
+}
+.adv-chev {
+  position: absolute;
+  top: 50%;
+  right: 6px; /* the same space around the icon as in the 28px icon buttons */
+  transform: translateY(-50%);
+  display: grid;
+  color: var(--muted);
+  pointer-events: none;
+}
+.adv-chev svg {
+  width: 16px;
+  height: 16px;
+}
+.adv-select:focus-within .adv-chev {
+  color: var(--accent);
+}
+.adv-select:has(select:disabled) .adv-chev {
+  opacity: 0.4;
+}
 #advanced select {
+  appearance: none;
   max-width: 130px;
-  padding: 5px 8px;
+  padding: 5px 28px 5px 8px; /* room on the right for the arrow: 6 + 16 + 6 */
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--line);
@@ -391,8 +417,8 @@ svg {
   height: 28px;
 }
 .adv-dir svg {
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
 }
 .adv-actions {
   display: flex;

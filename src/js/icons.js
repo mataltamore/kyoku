@@ -20,11 +20,10 @@ export const icons = {
   loopOne: stroked(`<path d="${repeat}M11 10.5l1.5-1v6"/>`),
   volume: rounded(`${speaker}<path d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.4a8 8 0 0 1 0 11.2"/>`),
   volumeOff: rounded(`${speaker}<path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>`),
-  arrowUp: svg('<path d="M12 6l7 9H5z"/>'),
-  arrowDown: svg('<path d="M12 18l-7-9h14z"/>'),
-  sliders: stroked(
-    '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
-  ),
+  arrowUp: rounded('<path d="M12 19V5M6.5 10.5L12 5l5.5 5.5"/>'),
+  arrowDown: rounded('<path d="M12 5v14M6.5 13.5L12 19l5.5-5.5"/>'),
+  chevronDown: rounded('<path d="M6.5 9.5L12 15l5.5-5.5"/>'), // the arrow of the drop-down lists
+  filter: rounded('<path d="M4 5.5h16l-6.2 7.6v5.4L10 20.5v-7.4z"/>'), // a funnel: Advanced search
   back: stroked('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
   plus: stroked('<path d="M12 5v14M5 12h14"/>'),
   chevron: stroked('<path d="M6 9l6 6 6-6"/>'),

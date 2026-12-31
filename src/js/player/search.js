@@ -100,7 +100,18 @@ function flipLevel(i) {
   resort(getFilter().sorts.map((s, n) => (n === i ? { ...s, dir: -s.dir } : s)));
 }
 
+// A drop-down list with the app's own arrow instead of the browser's
+function withArrow(select) {
+  const box = el('span', 'adv-select');
+  const arrow = el('span', 'adv-chev');
+  arrow.innerHTML = icons.chevronDown;
+  select.replaceWith(box);
+  box.append(select, arrow);
+  return box;
+}
+
 function buildAdvanced() {
+  withArrow($('adv-scope'));
   $('adv-scope').replaceChildren(...SCOPES.map(([value, label]) => new Option(label, value)));
   $('adv-scope').onchange = (e) => chooseScope(e.target.value);
 
@@ -113,6 +124,7 @@ function buildAdvanced() {
     const dir = el('button', 'adv-dir');
     dir.onclick = () => flipLevel(i);
     $('adv-sorts').append(key, dir);
+    withArrow(key); // the select moves into a box with its arrow
     levelEls.push({ key, dir });
   }
 
@@ -215,7 +227,7 @@ export function initSearch() {
     };
   }
 
-  $('adv-toggle').innerHTML = icons.sliders;
+  $('adv-toggle').innerHTML = icons.filter;
   $('adv-toggle').onclick = () => toggleAdvanced();
   buildAdvanced();
   chooseScope('title', false); // no redraw yet: the library is not loaded
