@@ -24,7 +24,8 @@
   --w-track: 80px; /* the narrow columns have room for the label, the sort icon and the hide button */
   --w-duration: 80px;
   --w-year: 80px;
-  --cols: var(--cover) var(--w-title) var(--w-artist) var(--w-album) var(--w-genre) var(--w-track) var(--w-duration) var(--w-year); /* cover title artist album genre track time year */
+  --cols: var(--cover) var(--w-title) var(--w-artist) var(--w-album) var(--w-genre) var(--w-track) var(--w-duration)
+    var(--w-year); /* cover title artist album genre track time year */
 }
 
 /* Light interface (Preferences > Mode > Light mode, or System default with a light Windows): same layout, light palette. theme.js sets data-mode on <html>. */

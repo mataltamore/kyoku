@@ -35,16 +35,16 @@ The keys of the menus are handled by the menu and, as a safety net for systems w
 
 Settings and playlists are stored in a folder called `Kyoku` (on Windows `%APPDATA%\Kyoku`: `settings.json` and `playlists.json`). **File > Show settings file** opens it. The keys of `settings.json`:
 
-| Key                | Values                                                                      |
-| ------------------ | --------------------------------------------------------------------------- |
-| `sourceDir`        | the music folder                                                            |
-| `closeToTray`      | `true` when the tray is enabled                                             |
-| `theme`            | the accent color                                                            |
-| `mode`             | `dark` (default), `light` or `system`                                       |
-| `libraryView`      | `songs` (default), `albums` or `playlists`                                  |
-| `collapsedColumns` | columns collapsed with the eye button, for example `["genre", "year"]`      |
+| Key                | Values                                                                       |
+| ------------------ | ---------------------------------------------------------------------------- |
+| `sourceDir`        | the music folder                                                             |
+| `closeToTray`      | `true` when the tray is enabled                                              |
+| `theme`            | the accent color                                                             |
+| `mode`             | `dark` (default), `light` or `system`                                        |
+| `libraryView`      | `songs` (default), `albums` or `playlists`                                   |
+| `collapsedColumns` | columns collapsed with the eye button, for example `["genre", "year"]`       |
 | `hiddenColumns`    | columns switched off in View > Show columns, for example `["album", "year"]` |
-| `metadataEditing`  | `true` when metadata editing is on                                          |
+| `metadataEditing`  | `true` when metadata editing is on                                           |
 
 The volume and the sort of the album and playlist cards are remembered by the web view itself.
 

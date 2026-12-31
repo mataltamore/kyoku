@@ -29,7 +29,13 @@ import {
 } from './library.js';
 import { initSearch, handleSearchKey, onViewChanged as searchViewChanged } from './search.js';
 import { initColumns } from './columns.js';
-import { initCollections, refresh as refreshCollections, closeCollection, reopenCollection, gridShown } from './collections.js';
+import {
+  initCollections,
+  refresh as refreshCollections,
+  closeCollection,
+  reopenCollection,
+  gridShown,
+} from './collections.js';
 import {
   initOrder,
   play,
