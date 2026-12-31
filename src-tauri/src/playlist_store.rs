@@ -27,6 +27,8 @@ pub struct Summary {
     pub id: String,
     pub name: String,
     pub count: usize,
+    /// The first song (its cover is shown next to the name), if any.
+    pub first: Option<String>,
 }
 
 fn new_id() -> String {
@@ -95,7 +97,7 @@ impl PlaylistStore {
     }
 
     pub fn list(&self) -> Vec<Summary> {
-        self.items.iter().map(|p| Summary { id: p.id.clone(), name: p.name.clone(), count: p.songs.len() }).collect()
+        self.items.iter().map(|p| Summary { id: p.id.clone(), name: p.name.clone(), count: p.songs.len(), first: p.songs.first().cloned() }).collect()
     }
 
     pub fn len(&self) -> usize {

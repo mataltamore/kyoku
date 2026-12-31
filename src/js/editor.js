@@ -1,6 +1,9 @@
 // Metadata editor window: a key | value table plus the cover. Saving is done by the app (src-tauri/src/editor.rs and tags.rs).
 import { api, coverUrl } from './api.js';
 import { el, showCover } from './util.js';
+import { menuKeys, HELPER_KEYS } from './menukeys.js';
+
+menuKeys(HELPER_KEYS);
 
 const $ = (id) => document.getElementById(id);
 const data = await api.editorGet();

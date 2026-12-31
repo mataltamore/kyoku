@@ -3,6 +3,9 @@
 // queue.js, editor.js, prompt.js and the accelerators in menu.rs.
 import { api } from './api.js';
 import { el } from './util.js';
+import { menuKeys, HELPER_KEYS } from './menukeys.js';
+
+menuKeys(HELPER_KEYS);
 
 // A key combination is written with "+" between its keys; alternatives are separated by " / "
 const GROUPS = [
@@ -30,6 +33,8 @@ const GROUPS = [
       ['Add the selected song to the queue', 'Q'],
       ['Show / hide song details', 'D'],
       ['Search', 'Ctrl+F'],
+      ['Back from an opened album or playlist', 'Esc / Mouse back button'],
+      ['Open again the album or playlist you went back from', 'Mouse forward button'],
     ],
   },
   {
@@ -42,7 +47,6 @@ const GROUPS = [
   {
     title: 'Advanced search',
     rows: [
-      ['Open advanced search', 'Ctrl+Shift+F'],
       ['Create a playlist from the results', 'Ctrl+Shift+S'],
       ['Reset the filters', 'Ctrl+Shift+R'],
       ['Close the panel', 'Esc'],
@@ -54,6 +58,9 @@ const GROUPS = [
       ['Change source folder', 'Ctrl+O'],
       ['Reload player', 'Ctrl+R'],
       ['Edit metadata of the selected song', 'Ctrl+E'],
+      ['Show the library as songs', 'Ctrl+1'],
+      ['Show the library as albums', 'Ctrl+2'],
+      ['Show the library as playlists', 'Ctrl+3'],
       ['Open the queue', 'Ctrl+Shift+Q'],
       ['Open the playlists', 'Ctrl+Shift+P'],
       ['Minimize window (background mode only)', 'Ctrl+M'],

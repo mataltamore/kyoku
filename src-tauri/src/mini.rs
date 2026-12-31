@@ -1,5 +1,6 @@
 //! The mini-player: a small frameless window in the bottom right corner, always on top. It opens when the player window
 //! is closed in background mode, and its open button brings the player window back (windows::show_player).
+//! Its close button exits the whole app (the tray icon too); its open button brings the player window back instead.
 //! The audio lives in the player window: it publishes what the mini-player shows (only while it is open, see
 //! `mini:active`) and executes the mini-player's commands. Both travel as events between the two windows.
 
@@ -42,7 +43,6 @@ pub fn open(app: &AppHandle) {
     win.on_window_event(move |event| {
         if matches!(event, WindowEvent::Destroyed) {
             windows::emit_player(&app_for_events, "mini:active", false); // the player stops publishing
-            windows::quit_if_idle(&app_for_events);
         }
     });
 
@@ -84,6 +84,14 @@ fn place(win: &WebviewWindow, height: f64) {
         let _ = win.set_position(PhysicalPosition::new(x, y));
     }
     let _ = win.show();
+}
+
+/// The mini-player's close button: the app exits, even with the tray icon on.
+#[tauri::command]
+pub fn mini_exit(window: WebviewWindow) {
+    if window.label() == LABEL {
+        windows::quit(window.app_handle());
+    }
 }
 
 #[tauri::command]

@@ -15,7 +15,16 @@
   --head-h: 36px;
   --player-w: 340px;
   --viz-h: 80px;
-  --cols: var(--cover) 2fr 1.5fr 1.5fr 64px 56px; /* cover title artist album time track (wide: + genre, year) */
+  --card-w: 160px; /* an album / playlist card: it keeps this width when the window changes */
+  /* Width of each column; a collapsed column gets a narrow strip instead (columns.js sets --w-<column> on <html>) */
+  --w-title: minmax(0, 3fr);
+  --w-artist: minmax(0, 1.5fr);
+  --w-album: minmax(0, 1.5fr);
+  --w-genre: minmax(0, 1fr);
+  --w-track: 80px; /* the narrow columns have room for the label, the sort icon and the hide button */
+  --w-duration: 80px;
+  --w-year: 80px;
+  --cols: var(--cover) var(--w-title) var(--w-artist) var(--w-album) var(--w-genre) var(--w-track) var(--w-duration) var(--w-year); /* cover title artist album genre track time year */
 }
 
 /* Light interface (Preferences > Mode > Light mode, or System default with a light Windows): same layout, light palette. theme.js sets data-mode on <html>. */
@@ -117,17 +126,86 @@ svg {
   height: 16px;
 }
 
+/* Albums / Playlists view with nothing opened: the cards have their own bar, no search bar */
+#library.grid-mode #toolbar,
+#library.grid-mode #advanced {
+  display: none;
+}
+
 /* Sortable column headers */
 .row.head > [data-sort] {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   cursor: pointer;
 }
 .row.head > [data-sort]:hover,
 .row.head > [data-sort].asc,
 .row.head > [data-sort].desc {
   color: var(--text);
+}
+/* Dividers between the column heads: each head reaches into half of the gap on both sides, so its left border is the
+   line in the middle of the gap; the heads are as tall as the header. */
+.row.head > * {
+  align-self: stretch;
+  margin: 0 calc(var(--pad) / -2);
+}
+.row.head > [data-sort] {
+  padding: 0 calc(var(--pad) / 2) 0 calc(var(--pad) / 2 - 1px);
+  border-left: 1px solid var(--line);
+}
+/* Header of a column: label, sort icon right after it, and (all columns but the title) the hide button at the right end */
+.col-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  opacity: 0;
+}
+.row.head > [data-sort]:hover .col-toggle,
+.col-toggle:focus-visible {
+  opacity: 1;
+}
+.col-toggle:hover {
+  color: var(--text);
+}
+.col-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+/* A collapsed column: only the button (always visible) in the strip; its cells are empty */
+.row.head > [data-sort].collapsed {
+  justify-content: center;
+}
+.row.head > [data-sort].collapsed .sort-label,
+.row.head > [data-sort].collapsed .sort-ic {
+  display: none;
+}
+.row.head > [data-sort].collapsed .col-toggle {
+  margin: 0;
+  opacity: 1;
+}
+#scroll[data-hidden~='artist'] .row > :nth-child(3),
+#scroll[data-hidden~='album'] .row > :nth-child(4),
+#scroll[data-hidden~='genre'] .row > :nth-child(5),
+#scroll[data-hidden~='track'] .row > :nth-child(6),
+#scroll[data-hidden~='duration'] .row > :nth-child(7),
+#scroll[data-hidden~='year'] .row > :nth-child(8) {
+  display: none; /* View > Show columns: the column is off (columns.js also takes it out of --cols) */
+}
+#scroll[data-collapsed~='artist'] .row:not(.head) > :nth-child(3),
+#scroll[data-collapsed~='album'] .row:not(.head) > :nth-child(4),
+#scroll[data-collapsed~='genre'] .row:not(.head) > :nth-child(5),
+#scroll[data-collapsed~='track'] .row:not(.head) > :nth-child(6),
+#scroll[data-collapsed~='duration'] .row:not(.head) > :nth-child(7),
+#scroll[data-collapsed~='year'] .row:not(.head) > :nth-child(8) {
+  visibility: hidden;
 }
 .sort-label {
   overflow: hidden;
@@ -138,8 +216,8 @@ svg {
   display: block;
 }
 .sort-ic svg {
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   display: block;
 }
 .sort-ic .up,
@@ -149,7 +227,7 @@ svg {
 .asc .sort-ic .up,
 .desc .sort-ic .dn {
   opacity: 1;
-  fill: var(--accent);
+  stroke: var(--accent);
 }
 
 /* Library */
@@ -206,8 +284,151 @@ svg {
   display: none;
 }
 
+/* Albums and Playlists views: cards with a cover, a name and a short line; opening one shows its songs in the list */
+#collection-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--pad);
+  flex: none;
+  padding: 8px var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+#collection-bar[hidden] {
+  display: none;
+}
+#collection-back {
+  width: 32px;
+  height: 28px;
+  flex: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+#collection-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+#collection-count {
+  flex: none;
+  margin-left: -8px; /* 8px from the title (the bar's gap is 16px) */
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+#grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--card-w));
+  justify-content: start;
+  gap: 20px var(--pad);
+  align-content: start;
+  padding: var(--pad);
+  overflow-y: auto;
+  user-select: none;
+}
+#grid[hidden] {
+  display: none;
+}
+#grid > .empty {
+  grid-column: 1 / -1;
+  padding: 16px 0;
+}
+.card {
+  min-width: 0;
+  cursor: pointer;
+}
+.card-art {
+  position: relative;
+}
+.card-cover {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr); /* a definite track: the % size of the icon needs it */
+  color: var(--muted);
+  overflow: hidden;
+  transition: border-color 0.12s;
+}
+.card-cover svg {
+  position: absolute;
+  inset: 12.5%;
+  width: 75%;
+  height: 75%;
+}
+.card-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* Hover / keyboard focus: a 3px accent frame (the 1px border plus a 2px outline drawn just inside it, over the image) */
+.card:hover .card-cover,
+.card:focus-visible .card-cover {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.card:focus-visible {
+  outline: none; /* the cover shows the focus */
+}
+.card-play {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.card-play:hover {
+  background: var(--accent);
+  filter: brightness(1.12);
+}
+.card-play[hidden] {
+  display: none;
+}
+.card-play svg {
+  width: 18px;
+  height: 18px;
+}
+.card:hover .card-play,
+.card:focus-visible .card-play,
+.card-play:focus-visible {
+  opacity: 1;
+}
+.card-play:focus-visible {
+  outline: 2px solid var(--accent); /* outside the button (offset), so it shows against the accent fill */
+  outline-offset: 2px;
+}
+.card-title {
+  margin-top: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.card-sub,
+.card-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 /* Advanced search panel (View > Advanced search, or the button in the search bar) */
-#advanced {
+#advanced,
+#grid-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -219,7 +440,8 @@ svg {
   color: var(--muted);
   font-size: 12px;
 }
-#advanced[hidden] {
+#advanced[hidden],
+#grid-bar[hidden] {
   display: none;
 }
 .adv-group {
@@ -231,9 +453,37 @@ svg {
 .adv-then {
   color: var(--muted);
 }
-#advanced select {
+.adv-select {
+  position: relative;
+  display: inline-flex;
+}
+.adv-chev {
+  position: absolute;
+  top: 50%;
+  right: 6px; /* the same space around the icon as in the 28px icon buttons */
+  transform: translateY(-50%);
+  display: grid;
+  color: var(--muted);
+  pointer-events: none;
+}
+.adv-chev svg {
+  width: 16px;
+  height: 16px;
+}
+.adv-select:focus-within .adv-chev {
+  color: var(--accent);
+}
+.adv-select:has(select:disabled) .adv-chev {
+  opacity: 0.4;
+}
+#grid-bar {
+  gap: 8px;
+}
+#advanced select,
+#grid-bar select {
+  appearance: none;
   max-width: 130px;
-  padding: 5px 8px;
+  padding: 5px 28px 5px 8px; /* room on the right for the arrow: 6 + 16 + 6 */
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--line);
@@ -241,10 +491,12 @@ svg {
   font: inherit;
   outline: none;
 }
-#advanced select:focus {
+#advanced select:focus,
+#grid-bar select:focus {
   border-color: var(--accent);
 }
-#advanced select:disabled {
+#advanced select:disabled,
+#grid-bar select:disabled {
   opacity: 0.4;
 }
 .adv-dir {
@@ -252,8 +504,8 @@ svg {
   height: 28px;
 }
 .adv-dir svg {
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
 }
 .adv-actions {
   display: flex;
@@ -365,19 +617,30 @@ svg {
 }
 
 .r-cover {
+  position: relative;
   width: var(--cover);
   height: var(--cover);
   background: var(--panel);
   border: 1px solid var(--line);
   display: grid;
   place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr); /* a definite track: the % size of the icon needs it */
   color: var(--muted);
   overflow: hidden;
 }
+/* The placeholder (no cover): a dashed border in a soft gray */
+.r-cover.no-cover,
+.card-cover.no-cover,
+#cover.no-cover,
+#mini-cover.no-cover,
+#ecover.no-cover {
+  border: 1px dashed color-mix(in srgb, var(--muted) 60%, transparent);
+}
 .r-cover svg {
-  width: 88%;
-  height: auto;
-  aspect-ratio: 1;
+  position: absolute;
+  inset: 12.5%;
+  width: 75%;
+  height: 75%;
 }
 .r-cover img,
 #cover img {
@@ -393,6 +656,7 @@ svg {
 
 /* Player */
 #player {
+  position: relative;
   width: var(--player-w);
   flex: none;
   padding: var(--pad);
@@ -406,23 +670,46 @@ svg {
 #player[hidden] {
   display: none;
 }
+/* Hide the player: a small button over the top right corner of the cover (only while nothing plays) */
+#player-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  background: var(--panel);
+}
+#player-close svg {
+  width: 14px;
+  height: 14px;
+}
+#player-close:hover {
+  background: var(--hover);
+}
+#player-close[hidden] {
+  display: none;
+}
 #player > * {
   flex: none;
 }
 #cover {
+  position: relative;
   width: 100%;
   aspect-ratio: 1;
   background: var(--bg);
   border: 1px solid var(--line);
   display: grid;
   place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr); /* a definite track: the % size of the icon needs it */
   color: var(--muted);
   overflow: hidden;
 }
 #cover svg {
-  width: 88%;
-  height: auto;
-  aspect-ratio: 1;
+  position: absolute;
+  inset: 12.5%;
+  width: 75%;
+  height: 75%;
 }
 #meta {
   display: flex;
@@ -659,58 +946,37 @@ input[type='range']::-webkit-slider-thumb {
   background: var(--line);
 }
 
-/* Genre and year exist only on wide screens; track is last here (CSS order) and moves before time on wide */
-.row > .c-genre,
-.row > .c-year,
-.row.head > .c-genre,
-.row.head > .c-year {
-  display: none;
-}
-.row > .c-track {
-  order: 1;
-}
-
-/* Wide: bigger player and rows */
-@media (min-width: 1201px) {
-  :root {
-    --pad: 20px;
-    --row-h: 72px;
-    --cover: 52px;
-    --player-w: 420px;
-    --viz-h: 110px;
-    --cols: var(--cover) 2fr 1.5fr 1.5fr 1fr 64px 72px 64px; /* cover title artist album genre track time year */
-  }
-  .row > .c-genre,
-  .row > .c-year {
-    display: block;
-  }
-  .row.head > .c-genre,
-  .row.head > .c-year {
-    display: flex;
-  }
-  .row > .c-track {
-    order: 0;
-  }
-}
-
-/* Narrow: single column list, player becomes a bottom bar */
+/* Mobile (767px and narrower): single column list, player becomes a bottom bar. Wider than that is the desktop layout. */
 @media (max-width: 767px) {
   :root {
     --pad: 12px;
     --row-h: 56px;
     --cover: 40px;
-    --cols: var(--cover) 1fr 1fr 52px 52px;
+    --w-title: 1fr;
+    --w-artist: 1fr;
+    --w-duration: 52px;
+    --w-track: 52px;
+    --cols: var(--cover) var(--w-title) var(--w-artist) var(--w-duration) var(--w-track);
   } /* cover title artist time track */
+  .col-toggle {
+    display: none; /* no collapsing on mobile */
+  }
   .c-album,
+  .c-genre,
   .c-year,
   .row.head > .c-album,
+  .row.head > .c-genre,
   .row.head > .c-year {
     display: none;
+  }
+  .row > .c-track {
+    order: 1; /* after the time */
   }
   .row {
     scroll-margin-bottom: 130px;
   }
-  #app.has-player #scroll {
+  #app.has-player #scroll,
+  #app.has-player #grid {
     padding-bottom: 130px;
   }
   #details-wrap,
@@ -731,8 +997,8 @@ input[type='range']::-webkit-slider-thumb {
     display: grid;
     gap: 8px;
     align-items: center;
-    grid-template-columns: 48px 1fr 36px 36px 36px;
-    grid-template-areas: 'cover meta prev play next' 'shuf seek seek seek loop';
+    grid-template-columns: 48px 1fr 36px 36px 36px auto;
+    grid-template-areas: 'cover meta prev play next close' 'shuf seek seek seek loop close';
     padding: 10px var(--pad);
   }
   #player[hidden] {
@@ -741,6 +1007,15 @@ input[type='range']::-webkit-slider-thumb {
   #player button {
     width: 36px;
     height: 36px;
+  }
+  #player #player-close {
+    position: static;
+    grid-area: close;
+    width: 28px;
+    height: 28px;
+  }
+  #player #player-close[hidden] {
+    display: none;
   }
   #controls {
     display: contents;
@@ -766,9 +1041,10 @@ input[type='range']::-webkit-slider-thumb {
     width: 48px;
   }
   #cover svg {
-    width: 88%;
-    height: auto;
-    aspect-ratio: 1;
+    position: absolute;
+    inset: 12.5%;
+    width: 75%;
+    height: 75%;
   }
   #meta {
     grid-area: meta;

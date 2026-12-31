@@ -19,7 +19,9 @@ let selected = -1,
 
 // What the search controls choose. scope: the field the search text is matched against (title | artist | album |
 // genre | year | all). sorts: first = primary; key: title | artist | album | genre | track | duration | year.
-const filter = { query: '', scope: 'title', sorts: [{ key: 'title', dir: 1 }] };
+// collection: null, or an opened album / playlist { kind, id, name, paths }: only its songs are listed (in the order of
+// `paths` when there are no sort levels, e.g. a playlist).
+const filter = { query: '', scope: 'title', sorts: [{ key: 'title', dir: 1 }], collection: null };
 
 let scanId = null,
   scanDir = '',
@@ -30,6 +32,8 @@ export const getTrack = (i) => tracks[i];
 export const getView = () => view;
 export const getSelected = () => selected;
 export const getFilter = () => filter;
+export const getCollection = () => filter.collection;
+export const isLoading = () => loading;
 export const indexOfPath = (path) => tracks.findIndex((t) => t.path === path);
 export const trackIndexByPath = () => new Map(tracks.map((t, i) => [t.path, i]));
 
@@ -154,11 +158,14 @@ function emptyMessage() {
 // Recomputes `view` from the search text and the sort levels, then redraws the rows
 export function applyView() {
   const words = norm(filter.query.trim()).split(/\s+/).filter(Boolean); // every word must match
+  const order = filter.collection ? new Map(filter.collection.paths.map((p, n) => [p, n])) : null;
   view = [];
   for (let i = 0; i < tracks.length; i++) {
+    if (order && !order.has(tracks[i].path)) continue;
     if (!words.length || words.every((w) => searchText(tracks[i]).includes(w))) view.push(i);
   }
   if (filter.sorts.length) view.sort(compare);
+  else if (order) view.sort((a, b) => order.get(tracks[a].path) - order.get(tracks[b].path)); // playlist order
 
   if (!view.length && !loading) {
     $('rows').replaceChildren(el('div', 'empty', emptyMessage()));
@@ -186,6 +193,13 @@ function updateCount() {
   if (loading) return;
   const n = tracks.length;
   $('lib-count').textContent = view.length === n ? `${n} tracks` : `${view.length} / ${n} tracks`;
+}
+
+// Opens an album / playlist (or closes it with null) with the sort levels to use meanwhile
+export function setCollection(collection, sorts) {
+  filter.collection = collection;
+  filter.sorts = sorts;
+  applyView();
 }
 
 // Used by search.js

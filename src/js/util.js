@@ -53,13 +53,26 @@ function noteIcon() {
 
 // Fills a cover box: the generic icon first, replaced by the image once it has loaded (a song without a cover
 // keeps the icon). A newer call for the same box cancels an older one that is still loading.
+const loadedCovers = new Set();
 export function showCover(box, url) {
-  box.replaceChildren(noteIcon());
   box.dataset.cover = url || '';
+  if (url && loadedCovers.has(url)) {
+    // loaded before: the browser has it, so the image replaces the icon at once (no flash when a list is redrawn)
+    const img = new Image();
+    img.src = url;
+    box.classList.remove('no-cover');
+    box.replaceChildren(img);
+    return;
+  }
+  box.classList.add('no-cover'); // the placeholder: dashed border (style.css) until a cover is shown
+  box.replaceChildren(noteIcon());
   if (!url) return;
   const img = new Image();
   img.onload = () => {
-    if (box.dataset.cover === url) box.replaceChildren(img);
+    loadedCovers.add(url);
+    if (box.dataset.cover !== url) return;
+    box.classList.remove('no-cover');
+    box.replaceChildren(img);
   };
   img.src = url;
 }

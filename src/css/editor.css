@@ -35,6 +35,7 @@
   gap: var(--pad);
 }
 #ecover {
+  position: relative;
   width: 160px;
   height: 160px;
   flex: none;
@@ -42,13 +43,15 @@
   border: 1px solid var(--line);
   display: grid;
   place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr); /* a definite track: the % size of the icon needs it */
   color: var(--muted);
   overflow: hidden;
 }
 #ecover svg {
-  width: 88%;
-  height: auto;
-  aspect-ratio: 1;
+  position: absolute;
+  inset: 12.5%;
+  width: 75%;
+  height: 75%;
 }
 #ecover img {
   width: 100%;

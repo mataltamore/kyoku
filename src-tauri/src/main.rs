@@ -10,6 +10,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app_icon;
+mod columns;
 mod editor;
 mod library;
 mod menu;
@@ -92,12 +93,17 @@ fn main() {
             library::library_details,
             menu::set_selection,
             menu::show_row_menu,
+            menu::library_view,
+            menu::menu_shortcut,
+            columns::columns_get,
+            columns::columns_set,
             power::set_playing,
             queue::queue_sync,
             queue::queue_get,
             queue::queue_open,
             playlists::playlists_list,
             playlists::playlist_get,
+            playlists::playlists_songs,
             playlists::playlist_new,
             playlists::playlist_rename,
             playlists::playlist_delete,
@@ -118,6 +124,7 @@ fn main() {
             editor::editor_save,
             editor::editor_cancel,
             mini::mini_resize,
+            mini::mini_exit,
             mini::mini_drag,
         ])
         .build(tauri::generate_context!())

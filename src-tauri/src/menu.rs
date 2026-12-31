@@ -4,7 +4,7 @@
 
 use crate::{
     app_icon, editor, library, playlists, queue,
-    settings::{MODES, THEMES},
+    settings::{COLUMNS, LIBRARY_VIEWS, MODES, THEMES},
     state::{lock, AppState},
     shortcuts, tray, update, windows,
 };
@@ -30,6 +30,8 @@ pub struct MenuHandles {
     close: Item,
     themes: Vec<(&'static str, CheckMenuItem<Wry>)>,
     modes: Vec<(&'static str, CheckMenuItem<Wry>)>,
+    views: Vec<(&'static str, CheckMenuItem<Wry>)>,
+    columns: Vec<(&'static str, CheckMenuItem<Wry>)>,
 }
 
 fn item(app: &AppHandle, id: &str, text: &str, accelerator: Option<&str>) -> tauri::Result<Item> {
@@ -45,9 +47,9 @@ const EDIT_ID: &str = "file:edit";
 /// Builds the menu bar and remembers the items that change later.
 pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let state = app.state::<AppState>();
-    let (background, theme, editing, mode) = {
+    let (background, theme, editing, mode, library_view, hidden_columns) = {
         let settings = lock(&state.settings);
-        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing, settings.mode().name())
+        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing, settings.mode().name(), settings.library_view(), settings.hidden_columns())
     };
 
     // File > Edit metadata: only in the menu while metadata editing is switched on, enabled only while a row is selected
@@ -84,6 +86,26 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         mode_menu = mode_menu.item(mode_item);
     }
     let mode_menu = mode_menu.build()?;
+    let views: Vec<(&'static str, CheckMenuItem<Wry>)> = LIBRARY_VIEWS
+        .iter()
+        .zip(["CmdOrCtrl+1", "CmdOrCtrl+2", "CmdOrCtrl+3"]) // Songs, Albums, Playlists
+        .map(|((name, label), key)| CheckMenuItem::with_id(app, format!("libview:{name}"), *label, true, *name == library_view, Some(key)).map(|i| (*name, i)))
+        .collect::<tauri::Result<_>>()?;
+    let mut view_menu = SubmenuBuilder::new(app, "Show library as");
+    for (_, view_item) in &views {
+        view_menu = view_menu.item(view_item);
+    }
+    let view_menu = view_menu.build()?;
+    // View > Show columns: a check mark per column of the song list (the title always shows)
+    let columns: Vec<(&'static str, CheckMenuItem<Wry>)> = COLUMNS
+        .iter()
+        .map(|name| CheckMenuItem::with_id(app, format!("col:{name}"), column_label(name), true, !hidden_columns.iter().any(|h| h == name), None::<&str>).map(|i| (*name, i)))
+        .collect::<tauri::Result<_>>()?;
+    let mut columns_menu = SubmenuBuilder::new(app, "Show columns");
+    for (_, column_item) in &columns {
+        columns_menu = columns_menu.item(column_item);
+    }
+    let columns_menu = columns_menu.build()?;
 
     let mut file = SubmenuBuilder::new(app, "File")
         .item(&item(app, "file:source", "Change source", Some("CmdOrCtrl+O"))?)
@@ -101,9 +123,11 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .item(&item(app, "file:exit", "Exit", Some("CmdOrCtrl+Q"))?)
         .build()?;
     let view = SubmenuBuilder::new(app, "View")
+        .item(&view_menu)
+        .item(&columns_menu)
+        .separator()
         .item(&queue)
         .item(&playlists)
-        .item(&item(app, "view:search", "Advanced search", Some("CmdOrCtrl+Shift+F"))?)
         .build()?;
     let help = help_menu(app)?;
     // Appearance first (mode, theme), then the two switches (tray, metadata editing)
@@ -115,7 +139,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .item(&metadata_check)
         .build()?;
 
-    *lock(&state.menu) = Some(MenuHandles { edit, file: file.clone(), metadata_check, queue, playlists, background: background_item, minimize, close, themes, modes });
+    *lock(&state.menu) = Some(MenuHandles { edit, file: file.clone(), metadata_check, queue, playlists, background: background_item, minimize, close, themes, modes, views, columns });
     MenuBuilder::new(app).item(&file).item(&view).item(&preferences).item(&help).build()
 }
 
@@ -164,11 +188,17 @@ pub fn refresh_counts(app: &AppHandle) {
 /// Tray switch, File > Minimize / Close window, theme and color mode check marks, metadata editing switch.
 fn refresh_settings(app: &AppHandle) {
     let state = app.state::<AppState>();
-    let (background, theme, editing, mode) = {
+    let (background, theme, editing, mode, library_view, hidden_columns) = {
         let settings = lock(&state.settings);
-        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing, settings.mode().name())
+        (settings.close_to_tray, settings.theme_name(), settings.metadata_editing, settings.mode().name(), settings.library_view(), settings.hidden_columns())
     };
     if let Some(handles) = handles(app) {
+        for (name, column_item) in &handles.columns {
+            let _ = column_item.set_checked(!hidden_columns.iter().any(|h| h == name));
+        }
+        for (name, view_item) in &handles.views {
+            let _ = view_item.set_checked(*name == library_view);
+        }
         for (name, mode_item) in &handles.modes {
             let _ = mode_item.set_checked(*name == mode);
         }
@@ -274,6 +304,58 @@ fn set_mode(app: &AppHandle, name: &str) {
     refresh_settings(app);
 }
 
+/// The menu text of a column of the song list.
+fn column_label(name: &str) -> &'static str {
+    match name {
+        "artist" => "Artist",
+        "album" => "Album",
+        "genre" => "Genre",
+        "track" => "Track",
+        "duration" => "Time",
+        _ => "Year",
+    }
+}
+
+/// View > Show columns: shows or hides a column of the song list (saved in settings.json).
+fn toggle_column(app: &AppHandle, name: &str) {
+    let Some(name) = COLUMNS.iter().find(|c| **c == name) else { return };
+    let state = app.state::<AppState>();
+    let hidden = {
+        let mut settings = lock(&state.settings);
+        if let Some(at) = settings.hidden_columns.iter().position(|h| h == name) {
+            settings.hidden_columns.remove(at);
+        } else {
+            settings.hidden_columns.push((*name).to_string());
+        }
+        settings.hidden_columns()
+    };
+    state.save_settings();
+    windows::emit_player(app, "columns:hidden", hidden);
+    refresh_settings(app);
+}
+
+/// Tells the player window what the main window shows (songs, albums or playlists).
+fn send_library_view(app: &AppHandle) {
+    let view = lock(&app.state::<AppState>().settings).library_view();
+    windows::emit_player(app, "library:view", view);
+}
+
+/// The player window asks at start: what the main window shows.
+#[tauri::command]
+pub fn library_view(app: AppHandle) -> &'static str {
+    lock(&app.state::<AppState>().settings).library_view()
+}
+
+/// View > Show library as: songs (the list), albums or playlists (covers to open).
+fn set_library_view(app: &AppHandle, name: &str) {
+    let Some((name, _)) = LIBRARY_VIEWS.iter().find(|(n, _)| *n == name) else { return };
+    let state = app.state::<AppState>();
+    lock(&state.settings).library_view = (*name).into();
+    state.save_settings();
+    send_library_view(app);
+    refresh_settings(app);
+}
+
 /// File > Reload player: re-reads settings and playlists, then the library.
 fn reload_player(app: &AppHandle) {
     let state = app.state::<AppState>();
@@ -284,6 +366,7 @@ fn reload_player(app: &AppHandle) {
     refresh_settings(app);
     send_theme(app);
     playlists::broadcast(app);
+    send_library_view(app);
     windows::emit_player(app, "library:reload", ());
 }
 
@@ -329,8 +412,57 @@ fn toggle_devtools(app: &AppHandle) {
 
 /// Every menu click (window menu, row menu, tray menu) arrives here. Windows are created off the main thread.
 pub fn on_event(app: &AppHandle, id: &str) {
+    if !fresh(id) {
+        return;
+    }
     let (app, id) = (app.clone(), id.to_string());
     tauri::async_runtime::spawn(async move { handle(&app, &id).await });
+}
+
+/// False when the same menu item was triggered a moment ago. The keys of the menu reach the app twice when both the
+/// menu (native accelerator) and the web page (`menukeys.js`) see them: only the first one counts.
+fn fresh(id: &str) -> bool {
+    static LAST: std::sync::Mutex<Option<(String, std::time::Instant)>> = std::sync::Mutex::new(None);
+    let mut last = lock(&LAST);
+    let now = std::time::Instant::now();
+    if let Some((previous, at)) = last.as_ref() {
+        if previous == id && now.duration_since(*at) < std::time::Duration::from_millis(300) {
+            return false;
+        }
+    }
+    *last = Some((id.to_string(), now));
+    true
+}
+
+/// The menu items that have a key. On some systems the web view keeps the keys for itself and the native menu never
+/// sees them, so every window also sends them here (menukeys.js).
+const SHORTCUT_IDS: [&str; 14] = [
+    "file:source",
+    "file:reload",
+    EDIT_ID,
+    "file:minimize",
+    "file:close",
+    "file:exit",
+    "libview:songs",
+    "libview:albums",
+    "libview:playlists",
+    "view:queue",
+    "view:playlists",
+    "help:shortcuts",
+    "help:devtools",
+    "win:close",
+];
+
+#[tauri::command]
+pub fn menu_shortcut(app: AppHandle, id: String) {
+    if !SHORTCUT_IDS.contains(&id.as_str()) {
+        return;
+    }
+    // Minimize / Close window of the player only work in background mode (their menu items are disabled otherwise)
+    if matches!(id.as_str(), "file:minimize" | "file:close") && !lock(&app.state::<AppState>().settings).close_to_tray {
+        return;
+    }
+    on_event(&app, &id);
 }
 
 async fn handle(app: &AppHandle, id: &str) {
@@ -357,7 +489,6 @@ async fn handle(app: &AppHandle, id: &str) {
         "file:exit" | tray::EXIT_ID => windows::quit(app),
         "view:queue" => queue::open_window(app),
         "view:playlists" => playlists::open_window(app),
-        "view:search" => windows::emit_player(app, "search:advanced", ()),
         "view:background" => toggle_background(app),
         "file:minimize" => {
             if let Some(win) = windows::player(app) {
@@ -401,6 +532,10 @@ async fn handle(app: &AppHandle, id: &str) {
                 set_theme(app, name);
             } else if let Some(name) = other.strip_prefix("mode:") {
                 set_mode(app, name);
+            } else if let Some(name) = other.strip_prefix("libview:") {
+                set_library_view(app, name);
+            } else if let Some(name) = other.strip_prefix("col:") {
+                toggle_column(app, name);
             }
         }
     }

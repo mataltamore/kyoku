@@ -25,11 +25,15 @@ import {
   move,
   selectFirst,
   selectLast,
+  getCollection,
 } from './library.js';
-import { initSearch, handleSearchKey, onViewChanged } from './search.js';
+import { initSearch, handleSearchKey, onViewChanged as searchViewChanged } from './search.js';
+import { initColumns } from './columns.js';
+import { initCollections, refresh as refreshCollections, closeCollection, reopenCollection, gridShown } from './collections.js';
 import {
   initOrder,
   play,
+  playFromHere,
   step,
   toggleShuffle,
   cycleLoop,
@@ -38,8 +42,14 @@ import {
   resetOrder,
   refreshQueued,
 } from './order.js';
+import { menuKeys, PLAYER_KEYS } from '../menukeys.js';
+
+menuKeys(PLAYER_KEYS);
 
 const $ = (id) => document.getElementById(id);
+
+// Playing a song of the list: in an opened album or playlist the rest of it follows (replacing the queue), otherwise just that song
+const playFromList = (i) => (getCollection() ? playFromHere(i) : play(i));
 
 // ---------- Playlist notifications ----------
 // A short message in the library header, shown when a playlist gains songs or is created
@@ -62,8 +72,14 @@ document.addEventListener('keydown', (e) => {
   if (handleSearchKey(e)) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
 
+  // Albums / Playlists view with nothing opened: no song list is on screen, so its keys do nothing
+  if (gridShown() && ['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', 'KeyQ'].includes(e.code)) return;
+
   const selected = getSelected();
   switch (e.code) {
+    case 'Escape': // back from an opened album / playlist
+      if (!closeCollection()) return;
+      break;
     case 'ArrowDown':
       move(1);
       break;
@@ -77,7 +93,7 @@ document.addEventListener('keydown', (e) => {
       selectLast();
       break;
     case 'Enter':
-      if (!e.repeat && selected >= 0) play(selected);
+      if (!e.repeat && selected >= 0) playFromList(selected);
       break;
     case 'KeyS':
       if (!e.repeat) toggleShuffle();
@@ -117,12 +133,25 @@ document.addEventListener('keydown', (e) => {
     case 'Space':
       if (!e.repeat) {
         if (hasTrack()) toggle();
-        else if (selected >= 0) play(selected);
+        else if (selected >= 0 && !gridShown()) playFromList(selected);
       }
       break;
     default:
       return;
   }
+  e.preventDefault();
+});
+
+// ---------- Mouse ----------
+// The back button of the mouse (button 3) goes back from an opened album or playlist, like Esc; the forward button (4)
+// opens it again. Both are kept away from the web view (it would try to navigate in its history).
+document.addEventListener('mousedown', (e) => {
+  if (e.button === 3 || e.button === 4) e.preventDefault();
+});
+document.addEventListener('mouseup', (e) => {
+  if (e.button === 3) closeCollection();
+  else if (e.button === 4) reopenCollection();
+  else return;
   e.preventDefault();
 });
 
@@ -196,6 +225,7 @@ api.onPlayerCommand(({ type, value }) => {
 
 // ---------- Boot ----------
 initSearch();
+initColumns();
 initPlayer({
   // after the other controls: it takes the keyboard focus off every button
   onEnded: () => step(1),
@@ -208,9 +238,13 @@ initPlayer({
 initOrder();
 api.playlistsList().then(toastPlaylistChanges);
 api.onPlaylists(toastPlaylistChanges);
+initCollections();
 initLibrary({
-  onPlay: play,
+  onPlay: playFromList,
   onReset: resetOrder,
   onSourceChanged: clearQueue,
-  onViewChanged,
+  onViewChanged: (view) => {
+    searchViewChanged(view);
+    refreshCollections(); // the Albums / Playlists cards
+  },
 });

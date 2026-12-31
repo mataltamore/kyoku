@@ -20,20 +20,24 @@ export const icons = {
   loopOne: stroked(`<path d="${repeat}M11 10.5l1.5-1v6"/>`),
   volume: rounded(`${speaker}<path d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.4a8 8 0 0 1 0 11.2"/>`),
   volumeOff: rounded(`${speaker}<path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>`),
-  arrowUp: svg('<path d="M12 6l7 9H5z"/>'),
-  arrowDown: svg('<path d="M12 18l-7-9h14z"/>'),
-  sliders: stroked(
-    '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
-  ),
+  arrowUp: rounded('<path d="M12 19V5M6.5 10.5L12 5l5.5 5.5"/>'),
+  arrowDown: rounded('<path d="M12 5v14M6.5 13.5L12 19l5.5-5.5"/>'),
+  chevronDown: rounded('<path d="M6.5 9.5L12 15l5.5-5.5"/>'), // the arrow of the drop-down lists
+  filter: rounded('<path d="M4 5.5h16l-6.2 7.6v5.4L10 20.5v-7.4z"/>'), // a funnel: Advanced search
+  // a column is hidden (eye with a slash) or shown again (eye)
+  hide: rounded('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 4l16 16"/>'),
+  show: rounded('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+  back: stroked('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
   plus: stroked('<path d="M12 5v14M5 12h14"/>'),
   chevron: stroked('<path d="M6 9l6 6 6-6"/>'),
   search: stroked('<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>'),
   close: stroked('<path d="M6 6l12 12M18 6L6 18"/>'),
   expand: stroked('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>'),
-  // The cover of a song without one: the app logo (icons/icon.svg, same coordinates, without the gradients and blur
-  // so many small copies stay cheap): near black record, grooves, two glare wedges, label in the accent color.
-  note: `<svg viewBox="0 0 512 512" aria-hidden="true">
-    <circle cx="256" cy="256" r="256" style="fill:#131316"/>
+  // The cover of a song without one: a gray record (the muted color of its box) with faint grooves and the edge of the label.
+  // Everything is drawn with attributes: the app's CSP (style-src 'self') blocks inline style="" attributes in the built app,
+  // which is why a version with style="" looked different in `npm run dev` and in the executable.
+  note: `<svg viewBox="-12 -12 536 536" overflow="visible" aria-hidden="true">
+    <circle cx="256" cy="256" r="256" fill="currentColor"/>
     <circle cx="256" cy="256" r="254" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="3"/>
     <g fill="none" stroke="#fff" stroke-width="3">
       <g stroke-opacity="0.1">
@@ -43,13 +47,7 @@ export const icons = {
       <circle cx="256" cy="256" r="164" stroke-opacity="0.24"/>
       <g stroke-opacity="0.1"><circle cx="256" cy="256" r="152"/><circle cx="256" cy="256" r="140"/><circle cx="256" cy="256" r="128"/></g>
     </g>
-    <g transform="rotate(-6 256 256)" style="fill:#fff;fill-opacity:0.1">
-      <path d="M360.5 162.9L438 94A244 244 0 0 1 480 168L386.3 204.9A140 140 0 0 0 360.5 162.9Z"/>
-      <path d="M360.5 162.9L438 94A244 244 0 0 1 480 168L386.3 204.9A140 140 0 0 0 360.5 162.9Z" transform="rotate(180 256 256)"/>
-    </g>
-    <circle cx="256" cy="256" r="108" style="fill:var(--accent)"/>
     <circle cx="256" cy="256" r="88" fill="none" stroke="#000" stroke-opacity="0.22" stroke-width="5"/>
-    <circle cx="256" cy="256" r="17" style="fill:#0e0e10"/>
   </svg>`,
-  sort: svg('<path class="up" d="M12 4l5 6H7z"/><path class="dn" d="M12 20l-5-6h10z"/>'), // the arrows are lit by CSS
+  sort: rounded('<path class="up" d="M7.5 10L12 5.5l4.5 4.5"/><path class="dn" d="M7.5 14l4.5 4.5 4.5-4.5"/>'), // the chevrons are lit by CSS
 };

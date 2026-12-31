@@ -17,7 +17,7 @@ function showQuery(value) {
   $('search-clear').hidden = !value;
 }
 
-function clearSearch() {
+export function clearSearch() {
   clearTimeout(searchTimer);
   showQuery('');
   setQuery('');
@@ -31,7 +31,7 @@ export function focusSearch() {
 // ---------- Sorting (column headers) ----------
 const headers = [...document.querySelectorAll('.row.head [data-sort]')];
 
-function paintSort() {
+export function paintSort() {
   const first = getFilter().sorts[0];
   for (const h of headers) {
     h.classList.toggle('asc', !!first && h.dataset.sort === first.key && first.dir === 1);
@@ -100,7 +100,18 @@ function flipLevel(i) {
   resort(getFilter().sorts.map((s, n) => (n === i ? { ...s, dir: -s.dir } : s)));
 }
 
+// A drop-down list with the app's own arrow instead of the browser's
+export function withArrow(select) {
+  const box = el('span', 'adv-select');
+  const arrow = el('span', 'adv-chev');
+  arrow.innerHTML = icons.chevronDown;
+  select.replaceWith(box);
+  box.append(select, arrow);
+  return box;
+}
+
 function buildAdvanced() {
+  withArrow($('adv-scope'));
   $('adv-scope').replaceChildren(...SCOPES.map(([value, label]) => new Option(label, value)));
   $('adv-scope').onchange = (e) => chooseScope(e.target.value);
 
@@ -113,6 +124,7 @@ function buildAdvanced() {
     const dir = el('button', 'adv-dir');
     dir.onclick = () => flipLevel(i);
     $('adv-sorts').append(key, dir);
+    withArrow(key); // the select moves into a box with its arrow
     levelEls.push({ key, dir });
   }
 
@@ -181,7 +193,7 @@ export function handleSearchKey(e) {
     e.preventDefault();
     return true;
   }
-  if (mod && e.code === 'KeyF') {
+  if (mod && !e.shiftKey && e.code === 'KeyF') {
     focusSearch();
     e.preventDefault();
     return true;
@@ -215,10 +227,9 @@ export function initSearch() {
     };
   }
 
-  $('adv-toggle').innerHTML = icons.sliders;
+  $('adv-toggle').innerHTML = icons.filter;
   $('adv-toggle').onclick = () => toggleAdvanced();
   buildAdvanced();
   chooseScope('title', false); // no redraw yet: the library is not loaded
-  api.onAdvancedSearch(() => toggleAdvanced());
   paintSort();
 }

@@ -2,6 +2,9 @@
 import { api, coverUrl } from './api.js';
 import { fmt, el, showCover } from './util.js';
 import { icons } from './icons.js';
+import { menuKeys, HELPER_KEYS } from './menukeys.js';
+
+menuKeys(HELPER_KEYS);
 
 const $ = (id) => document.getElementById(id);
 const send = (cmd) => api.queueCommand(cmd);

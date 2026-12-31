@@ -41,7 +41,20 @@ export const api = {
   // ---- player window: selection, menus, search
   setSelection: (file) => invoke('set_selection', { file }),
   showRowMenu: (file) => invoke('show_row_menu', { file }),
-  onAdvancedSearch: on('search:advanced'),
+
+  // ---- every window with a menu: a key of the menu (see menukeys.js)
+  menuShortcut: (id) => invoke('menu_shortcut', { id }),
+
+  // ---- player window: what the main window shows (View > Show library as): songs | albums | playlists
+  libraryView: () => invoke('library_view'),
+  onLibraryView: on('library:view'),
+  playlistsSongs: () => invoke('playlists_songs'),
+
+  // ---- player window: the columns of the song list (kept in settings.json): { collapsed, hidden } and the changes of
+  // the hidden ones (View > Show columns)
+  columnsGet: () => invoke('columns_get'),
+  onColumnsHidden: on('columns:hidden'),
+  columnsSet: (collapsed) => invoke('columns_set', { collapsed }),
 
   // ---- player window: metadata editor coordination (the file is released while its tags are rewritten)
   onRelease: on('player:release'),
@@ -64,9 +77,9 @@ export const api = {
 
   // ---- mini-player window
   miniReady: () => send('player', 'mini:active')(true),
-  // close and open are handled by the app (windows); everything else is a command for the player window
+  // close (exits the app) and open (shows the player window) are handled by the app; everything else is a command for the player window
   miniCommand: (command) => {
-    if (command.type === 'close') return invoke('close_window');
+    if (command.type === 'close') return invoke('mini_exit');
     if (command.type === 'open') return invoke('player_show');
     return send('player', 'player:command')(command);
   },

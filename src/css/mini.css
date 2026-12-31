@@ -15,20 +15,23 @@
   gap: 12px;
 }
 #mini-cover {
+  position: relative;
   width: 104px;
   height: 104px;
   flex: none;
   display: grid;
   place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr); /* a definite track: the % size of the icon needs it */
   overflow: hidden;
   background: var(--bg);
   border: 1px solid var(--line);
   color: var(--muted);
 }
 #mini-cover svg {
-  width: 88%;
-  height: auto;
-  aspect-ratio: 1;
+  position: absolute;
+  inset: 12.5%;
+  width: 75%;
+  height: 75%;
 }
 #mini-cover img {
   width: 100%;
