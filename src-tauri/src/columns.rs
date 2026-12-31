@@ -1,11 +1,21 @@
-//! The collapsed columns of the song list (the button in each column header): kept in settings.json.
+//! The columns of the song list, kept in settings.json: the collapsed ones (the button in each column header) and the
+//! ones switched off in View > Show columns (see menu.rs).
 
 use crate::state::{lock, AppState};
+use serde::Serialize;
 use tauri::{AppHandle, Manager};
 
+#[derive(Serialize)]
+pub struct Columns {
+    collapsed: Vec<String>,
+    hidden: Vec<String>,
+}
+
 #[tauri::command]
-pub fn columns_get(app: AppHandle) -> Vec<String> {
-    lock(&app.state::<AppState>().settings).collapsed_columns()
+pub fn columns_get(app: AppHandle) -> Columns {
+    let state = app.state::<AppState>(); // kept in a variable: the lock borrows from it
+    let settings = lock(&state.settings);
+    Columns { collapsed: settings.collapsed_columns(), hidden: settings.hidden_columns() }
 }
 
 #[tauri::command]

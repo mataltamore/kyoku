@@ -1,12 +1,14 @@
 // Collapsing columns of the song list: a button in each column header (all but the title) shrinks the column to a narrow
 // strip (its cells are emptied) and the same button, which stays in the strip, shows it again. The choice is kept in
-// settings.json. The mobile layout has no collapsing (the buttons are hidden and the columns keep their normal width).
+// settings.json. Columns can also be switched off altogether in View > Show columns (hidden: they leave the grid).
+// The mobile layout has no collapsing (the buttons are hidden and the columns keep their normal width).
 import { api } from '../api.js';
 import { icons } from '../icons.js';
 
 const $ = (id) => document.getElementById(id);
 const STRIP = '28px'; // width of a collapsed column
 let collapsed = new Set();
+let hidden = new Set(); // switched off in View > Show columns: not in the list at all
 const desktop = matchMedia('(min-width: 768px)');
 
 function apply() {
@@ -24,6 +26,17 @@ function apply() {
     button.title = `${is ? 'Show' : 'Hide'} the ${h.querySelector('.sort-label').textContent.trim().toLowerCase()} column`;
   }
   $('scroll').dataset.collapsed = desktop.matches ? [...collapsed].join(' ') : ''; // the cells of these columns are emptied by CSS
+
+  // The hidden columns leave the grid: --cols only lists the columns that are shown (style.css has the cells display:none).
+  // The mobile layout shows title, artist, time and track, in this order.
+  const order = desktop.matches
+    ? ['title', 'artist', 'album', 'genre', 'track', 'duration', 'year']
+    : ['title', 'artist', 'duration', 'track'];
+  root.style.setProperty(
+    '--cols',
+    ['var(--cover)', ...order.filter((key) => !hidden.has(key)).map((key) => `var(--w-${key})`)].join(' '),
+  );
+  $('scroll').dataset.hidden = [...hidden].join(' ');
 }
 
 function toggle(key) {
@@ -58,8 +71,13 @@ export function initColumns() {
   }
   apply();
   desktop.onchange = apply;
-  api.columnsGet().then((list) => {
-    collapsed = new Set(list.filter((key) => key !== 'title'));
+  api.columnsGet().then((columns) => {
+    collapsed = new Set(columns.collapsed.filter((key) => key !== 'title'));
+    hidden = new Set(columns.hidden.filter((key) => key !== 'title'));
+    apply();
+  });
+  api.onColumnsHidden((list) => {
+    hidden = new Set(list.filter((key) => key !== 'title'));
     apply();
   });
 }

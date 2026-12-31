@@ -24,7 +24,8 @@
   --w-track: 80px; /* the narrow columns have room for the label, the sort icon and the hide button */
   --w-duration: 80px;
   --w-year: 80px;
-  --cols: var(--cover) var(--w-title) var(--w-artist) var(--w-album) var(--w-genre) var(--w-track) var(--w-duration) var(--w-year); /* cover title artist album genre track time year */
+  --cols: var(--cover) var(--w-title) var(--w-artist) var(--w-album) var(--w-genre) var(--w-track) var(--w-duration)
+    var(--w-year); /* cover title artist album genre track time year */
 }
 
 /* Light interface (Preferences > Mode > Light mode, or System default with a light Windows): same layout, light palette. theme.js sets data-mode on <html>. */
@@ -190,6 +191,14 @@ svg {
 .row.head > [data-sort].collapsed .col-toggle {
   margin: 0;
   opacity: 1;
+}
+#scroll[data-hidden~='artist'] .row > :nth-child(3),
+#scroll[data-hidden~='album'] .row > :nth-child(4),
+#scroll[data-hidden~='genre'] .row > :nth-child(5),
+#scroll[data-hidden~='track'] .row > :nth-child(6),
+#scroll[data-hidden~='duration'] .row > :nth-child(7),
+#scroll[data-hidden~='year'] .row > :nth-child(8) {
+  display: none; /* View > Show columns: the column is off (columns.js also takes it out of --cols) */
 }
 #scroll[data-collapsed~='artist'] .row:not(.head) > :nth-child(3),
 #scroll[data-collapsed~='album'] .row:not(.head) > :nth-child(4),

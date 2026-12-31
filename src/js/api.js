@@ -47,8 +47,10 @@ export const api = {
   onLibraryView: on('library:view'),
   playlistsSongs: () => invoke('playlists_songs'),
 
-  // ---- player window: the collapsed columns of the song list (kept in settings.json)
+  // ---- player window: the columns of the song list (kept in settings.json): { collapsed, hidden } and the changes of
+  // the hidden ones (View > Show columns)
   columnsGet: () => invoke('columns_get'),
+  onColumnsHidden: on('columns:hidden'),
   columnsSet: (collapsed) => invoke('columns_set', { collapsed }),
 
   // ---- player window: metadata editor coordination (the file is released while its tags are rewritten)
