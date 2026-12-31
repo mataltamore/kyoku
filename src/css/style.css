@@ -313,7 +313,8 @@ svg {
   font-weight: 600;
 }
 #collection-count {
-  margin-left: auto;
+  flex: none;
+  margin-left: -8px; /* 8px from the title (the bar's gap is 16px) */
   color: var(--muted);
   font-size: 12px;
   white-space: nowrap;
@@ -627,6 +628,14 @@ svg {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr); /* a definite track: the % size of the icon needs it */
   color: var(--muted);
   overflow: hidden;
+}
+/* The placeholder (no cover): a dashed border in a soft gray */
+.r-cover.no-cover,
+.card-cover.no-cover,
+#cover.no-cover,
+#mini-cover.no-cover,
+#ecover.no-cover {
+  border: 1px dashed color-mix(in srgb, var(--muted) 60%, transparent);
 }
 .r-cover svg {
   position: absolute;

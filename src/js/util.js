@@ -60,15 +60,19 @@ export function showCover(box, url) {
     // loaded before: the browser has it, so the image replaces the icon at once (no flash when a list is redrawn)
     const img = new Image();
     img.src = url;
+    box.classList.remove('no-cover');
     box.replaceChildren(img);
     return;
   }
+  box.classList.add('no-cover'); // the placeholder: dashed border (style.css) until a cover is shown
   box.replaceChildren(noteIcon());
   if (!url) return;
   const img = new Image();
   img.onload = () => {
     loadedCovers.add(url);
-    if (box.dataset.cover === url) box.replaceChildren(img);
+    if (box.dataset.cover !== url) return;
+    box.classList.remove('no-cover');
+    box.replaceChildren(img);
   };
   img.src = url;
 }
