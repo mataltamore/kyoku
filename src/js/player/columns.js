@@ -9,10 +9,15 @@ const $ = (id) => document.getElementById(id);
 const STRIP = '28px'; // width of a collapsed column
 let collapsed = new Set();
 let hidden = new Set(); // switched off in View > Show columns: not in the list at all
+let albumsView = false; // View > Show library as > Albums: an opened album has one album, so the Album column is left out
 const desktop = matchMedia('(min-width: 768px)');
+
+// The columns that are off: the ones chosen in View > Show columns, plus Album while the library is shown as albums
+const columnsOff = () => (albumsView ? new Set([...hidden, 'album']) : hidden);
 
 function apply() {
   const root = document.documentElement;
+  const off = columnsOff();
   for (const h of document.querySelectorAll('.row.head > [data-sort]')) {
     const key = h.dataset.sort;
     const button = h.querySelector('.col-toggle');
@@ -34,9 +39,16 @@ function apply() {
     : ['title', 'artist', 'duration', 'track'];
   root.style.setProperty(
     '--cols',
-    ['var(--cover)', ...order.filter((key) => !hidden.has(key)).map((key) => `var(--w-${key})`)].join(' '),
+    ['var(--cover)', ...order.filter((key) => !off.has(key)).map((key) => `var(--w-${key})`)].join(' '),
   );
-  $('scroll').dataset.hidden = [...hidden].join(' ');
+  $('scroll').dataset.hidden = [...off].join(' ');
+}
+
+// Called by collections.js when View > Show library as changes (the choice in Show columns is not touched)
+export function setAlbumsView(on) {
+  if (albumsView === on) return;
+  albumsView = on;
+  apply();
 }
 
 function toggle(key) {

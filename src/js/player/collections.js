@@ -8,6 +8,7 @@ import { icons } from '../icons.js';
 import { getView, getTrack, getFilter, getCollection, setCollection, isLoading, trackIndexByPath } from './library.js';
 import { paintSort, withArrow, clearSearch } from './search.js';
 import { playPaths } from './order.js';
+import { setAlbumsView } from './columns.js';
 
 const $ = (id) => document.getElementById(id);
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -286,6 +287,7 @@ function setMode(name) {
   closeCollection();
   lastClosed = null; // another view: nothing to go forward to
   mode = name;
+  setAlbumsView(mode === 'albums'); // an opened album: no Album column (every song has the same album)
   if (mode !== 'songs') clearSearch(); // the cards have no search bar
   syncSortBar();
   syncScreen();

@@ -15,7 +15,7 @@
   --head-h: 36px;
   --player-w: 340px;
   --viz-h: 80px;
-  --card-w: 160px; /* an album / playlist card: it keeps this width when the window changes */
+  --card-w: 180px; /* an album / playlist card on desktop: it keeps this width when the window changes (mobile: see the end of the file) */
   /* Width of each column; a collapsed column gets a narrow strip instead (columns.js sets --w-<column> on <html>) */
   --w-title: minmax(0, 3fr);
   --w-artist: minmax(0, 1.5fr);
@@ -961,6 +961,11 @@ input[type='range']::-webkit-slider-thumb {
   } /* cover title artist time track */
   .col-toggle {
     display: none; /* no collapsing on mobile */
+  }
+  /* Albums / Playlists cards: the covers share the width of the screen (2 per row on a phone, more on a wider one) */
+  #grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 16px var(--pad);
   }
   .c-album,
   .c-genre,
