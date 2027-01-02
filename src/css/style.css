@@ -15,7 +15,7 @@
   --head-h: 36px;
   --player-w: 340px;
   --viz-h: 80px;
-  --card-w: 180px; /* an album / playlist card on desktop: it keeps this width when the window changes (mobile: see the end of the file) */
+  --card-w: 160px; /* an album / playlist card on desktop: it keeps this width when the window changes (mobile: see the end of the file) */
   /* Width of each column; a collapsed column gets a narrow strip instead (columns.js sets --w-<column> on <html>) */
   --w-title: minmax(0, 3fr);
   --w-artist: minmax(0, 1.5fr);
@@ -333,9 +333,11 @@ svg {
 #grid[hidden] {
   display: none;
 }
+#grid.message {
+  padding: 0; /* a message (Loading..., Nothing found...) has its own spacing, the same as in the song list (.empty) */
+}
 #grid > .empty {
   grid-column: 1 / -1;
-  padding: 16px 0;
 }
 .card {
   min-width: 0;

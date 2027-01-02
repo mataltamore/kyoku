@@ -1,8 +1,8 @@
 /* About window (uses the theme variables from style.css). The text can be selected and copied. */
 #about {
   flex-direction: column;
-  gap: 6px;
-  padding: 18px var(--pad);
+  gap: 2px;
+  padding: 12px var(--pad);
   user-select: text;
 }
 #about h1 {
@@ -14,7 +14,7 @@
   font-weight: 600;
 }
 #adesc {
-  margin: 8px 0 10px;
+  margin: 2px 0 6px;
   color: var(--muted);
 }
 #alabel {

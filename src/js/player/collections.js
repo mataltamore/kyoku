@@ -197,6 +197,7 @@ function card(c) {
 }
 
 function message(text) {
+  $('grid').classList.add('message'); // no padding around a message (style.css)
   $('grid').replaceChildren(el('div', 'empty', text));
 }
 
@@ -234,6 +235,7 @@ function draw() {
   const frag = document.createDocumentFragment();
   for (const c of list) frag.appendChild(card(c));
   const top = $('grid').scrollTop;
+  $('grid').classList.remove('message');
   $('grid').replaceChildren(frag);
   $('grid').scrollTop = top;
 }

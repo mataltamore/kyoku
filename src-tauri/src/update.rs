@@ -73,7 +73,7 @@ pub fn show_about(app: &AppHandle) {
         return;
     }
     let Some(player) = windows::player(app) else { return };
-    let built = windows::builder(app, "about", "about.html", "About Kyoku", 440.0, 250.0)
+    let built = windows::builder(app, "about", "about.html", "About Kyoku", 440.0, 210.0)
         .parent(&player)
         .and_then(|b| Ok(b.resizable(false).minimizable(false).maximizable(false).menu(menu::helper_window_menu(app)?).build()?));
     if let Ok(win) = built {
